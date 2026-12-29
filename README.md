@@ -1,4 +1,33 @@
-# Music 3000 decompilation (Europe)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.svg">
+  <img src="docs/readme/banner-light.svg" alt="Music 3000. Europe. Two registers are still in doubt. With the share of its functions and code matched so far." width="100%">
+</picture>
+
+<div align="center">
+
+*A byte-matching decompilation of Music 3000*<br>
+*(PlayStation 2, Europe): C that the original compiler turns back*<br>
+*into the game's own instructions, function by function.*
+
+</div>
+
+<div align="center">
+
+<sub>[status](docs/status.svg) &nbsp;·&nbsp; [what the code revealed](NOTES.md) &nbsp;·&nbsp; [which C gives which code](docs/idioms.md) &nbsp;·&nbsp; [the source rules](AGENTS.md)</sub>
+
+</div>
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/heading-how-it-works-dark.svg">
+  <img src="docs/readme/heading-how-it-works-light.svg" alt="How it works" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/how-it-works-dark.svg">
+  <img src="docs/readme/how-it-works-light.svg" alt="The source in src/ is compiled again with the original compiler and options, and compared with the original, function by function." width="100%">
+</picture>
 
 A byte-matching decompilation of **Music 3000**, PlayStation 2, SLES-51363: the successor of MTV Music Generator 2, by the same studio. The executable has full debug info, so types, names, source files and lines are the originals.
 83 of the 94 files with functions were built unoptimised, 10 with `-O2` and one with `-O1`.
@@ -8,12 +37,14 @@ differs in 12 of its 129 instructions, by two registers: `notes/open/` has the b
 
 NOTES.md says what the code revealed, how the compiler was found, and what is still open.
 
-No executable, picture, sound or other file of the game is in this repository, and neither is a compiler. You need your own copy of the game. The texts that stand in its code are here, because the source doesn't match without
-them: mostly the messages of `memcardtext.c` and `progress.c`, in several languages. They belong to their owners. This is an unofficial project, not connected with the game's developer or publishers.
+[MTV Music Generator 2](https://github.com/Byrgenwerth-Labs/mtv-music-generator-2-decomp), the studio's earlier game, has a decompilation of its own. The two share 176 function names, but only about 2% of the code.
 
-[MTV Music Generator 2](https://github.com/lemiur/mtv-music-generator-2-decomp), the studio's earlier game, has a decompilation of its own. The two share 176 function names, but only about 2% of the code.
+<a id="setup"></a>
 
-## Setup
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/heading-setup-dark.svg">
+  <img src="docs/readme/heading-setup-light.svg" alt="Setup" width="100%">
+</picture>
 
 1. Put the disc's `SLES_513.63` in `orig/`. SHA-1: `9b8c8b7d8f922a4952453ebfe5da3fa41e043930`. For `near`, also `SLUS_202.22` of MTV Music Generator 2 (USA), if you have it. Without it, `near` only looks in this game.
 2. Get `ee-gcc2.9-991111a` from [decompme/compilers](https://github.com/decompme/compilers), in a folder of its name under `~/ps2-compilers`. For another place, change "compilers" in
@@ -24,7 +55,12 @@ them: mostly the messages of `memcardtext.c` and `progress.c`, in several langua
 
 You need Python 3.9 or later. `pip install capstone` adds instruction text to the listings.
 
-## Working on a function
+<a id="working-on-a-function"></a>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/heading-working-dark.svg">
+  <img src="docs/readme/heading-working-light.svg" alt="Working on a function" width="100%">
+</picture>
 
 ```
 python tools/show.py create_palette                       # prototype, locals, original source lines and instructions with names
@@ -52,7 +88,21 @@ build/bin/rules                                         # check src/ against the
 A function counts as matched when its length and every instruction are identical, every address points at the same function, variable or constant as in the original, and it declares
 the same static variables. It must also pass the [match] rules (`rules`); until then it is MATCH-PENDING.
 
-## Compiler
+<table>
+<tr>
+<td>
+<details>
+<summary><b>The progress map</b></summary>
+
+<img src="docs/status.svg" alt="Progress map" width="780">
+
+<sub>Left: every function in address order; green is matched, yellow-green is open. Right: every source file, sized by its functions, filled from the bottom with its matched share. `python tools/status_chart.py` redraws it from `config/functions.csv` and `notes/open/`.</sub>
+
+<!-- status:figures -->2,109 of 2,110 functions matched (99.95%), 1,044,032 of 1,044,548 bytes (99.95%).
+
+</details>
+<details>
+<summary><b>Compiler</b></summary>
 
 | | |
 |---|---|
@@ -64,7 +114,9 @@ the same static variables. It must also pass the [match] rules (`rules`); until 
 
 NOTES.md has the evidence.
 
-## Layout
+</details>
+<details>
+<summary><b>Layout</b></summary>
 
 | Path | |
 |---|---|
@@ -77,16 +129,35 @@ NOTES.md has the evidence.
 | `notes/open/` | the function that doesn't match, with what is known about it |
 | `NOTES.md`, `AGENTS.md` | what is known and open; the source rules |
 
-## Is the comparison to be trusted?
+</details>
+<details>
+<summary><b>Is the comparison to be trusted?</b></summary>
 
 `build/bin/mutate` plants a mistake in the matching functions and compares again. A round on the finished source (2026-12-24) planted 1,551 mistakes that compile, and 6 of them still matched. All were read, and none is a hole,
 because they compile to the same code: `while (2)` for `while (1)` twice, another variable of the same size inside `sizeof()` twice, a local array of 3 in place of 2, and `<= 0` for `< 0` in an absolute value.
 
-The self-tests of the tools are in [Hard Hitter Tennis](https://github.com/lemiur/hard-hitter-tennis-decomp), where the tools come from.
+The self-tests of the tools are in [Hard Hitter Tennis](https://github.com/Byrgenwerth-Labs/hard-hitter-tennis-decomp), where the tools come from.
 
-## Not done yet
+</details>
+<details>
+<summary><b>Not done yet</b></summary>
 
 - The game was never run for this project. What the comments say about it comes from reading the code.
 - There is no link step: functions are compared one by one, and no complete executable is built.
 - The programs of the vector unit (12,320 bytes) are not covered.
 - 58 locals of the optimised files have names of ours, because the debug info doesn't list them. They are marked `// our name`.
+
+</details>
+<details>
+<summary><b>Disclaimer</b></summary>
+
+No executable, picture, sound or other file of the game is in this repository, and neither is a compiler. You need your own copy of the game. The texts that stand in its code are here, because the source doesn't match without
+them: mostly the messages of `memcardtext.c` and `progress.c`, in several languages. They belong to their owners. This is an unofficial project, not connected with the game's developer or publishers.
+
+Rights holders who have a concern about this repository can write to the e-mail address on
+[the organization's GitHub profile](https://github.com/Byrgenwerth-Labs).
+
+</details>
+</td>
+</tr>
+</table>
