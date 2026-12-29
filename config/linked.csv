@@ -1,0 +1,95 @@
+file,bytes,linked,why
+asc2sjis.c,1412,yes,
+audiodec.c,3860,yes,
+autochord.c,3640,no,.text: 3 of 915 words differ
+autogen.c,6928,no,.text: 4 of 1738 words differ
+bmpfont.c,14300,yes,
+button.c,4648,no,.text: 3 of 1169 words differ
+cconfig.c,1008,no,.text: 56 of 252 words differ
+comms.c,11388,no,.text: 2 of 2854 words differ
+copybuffer.c,1120,yes,
+disp.c,2264,yes,
+dj_supermixer.c,30408,no,.text: 3 of 7622 words differ
+djsound.c,3076,yes,
+doughnut.c,6484,no,.text: 14 of 1622 words differ
+editorui.c,19520,no,.rodata: 16 of 521 words differ; .sdata: 1 of 118 words differ; .text: 38 of 4895 words differ
+envelope.c,2952,no,1 functions are not in its object
+envelopeedit.c,23548,no,.text: 12 of 5910 words differ
+fft.c,2420,yes,
+file.c,3464,yes,
+gravity.c,2560,no,.text: 2 of 640 words differ
+griddraw.c,7592,yes,
+humatune.c,24528,no,.text: 18 of 6164 words differ
+icon_control.c,13496,no,.text: 9 of 3386 words differ
+instedit.c,13320,no,.text: 16 of 3351 words differ
+instrument.c,4436,yes,
+intro.c,3016,no,.text: 6 of 757 words differ
+jml_core.c,272,yes,
+jml_load.c,1368,yes,
+language.c,1716,no,.text: 4 of 430 words differ
+layers.c,11700,no,.text: 15 of 2934 words differ
+library.c,32000,no,.text: 23 of 8036 words differ
+listbox.c,9548,no,.text: 2 of 2400 words differ
+loadsave.c,22468,yes,
+main.c,2892,no,.data: overlaps another file; .text: 34 of 732 words differ
+mem.c,80,yes,
+memcard.c,47264,no,.data: overlaps another file; .text: 61 of 11863 words differ
+memcardtext.c,12268,yes,
+message.c,9712,no,.text: 17 of 2434 words differ
+modecontrol.c,11904,yes,
+movie.c,4392,no,.text: 4 of 1106 words differ
+newmem.c,5300,yes,
+note.c,1904,yes,
+noteovertime.c,10156,no,.text: 14 of 2550 words differ
+noteparams.c,13892,no,.text: 21 of 3480 words differ
+options.c,30336,no,.data: 44 of 1671 words differ; .text: 44 of 7598 words differ
+pad.c,7292,no,.text: 4 of 1827 words differ
+palette.c,6808,yes,
+pointer.c,4900,no,.text: 6 of 1232 words differ
+progress.c,8284,yes,
+qwerty.c,8652,no,.text: 16 of 2178 words differ
+readbuf.c,840,yes,
+riff.c,8360,yes,
+riffedit.c,42864,no,.text: 39 of 10749 words differ
+sampedit.c,30716,no,.text: 24 of 7716 words differ
+sample.c,18752,no,.text: 1 of 4701 words differ
+sampleariff.c,13520,no,.text: 9 of 3393 words differ
+sampledraw.c,2816,yes,
+sampler.c,944,no,.text: 1 of 238 words differ
+samplerifffunc.c,4788,no,.text: 2 of 1201 words differ
+scaler.c,5216,no,.text: 2 of 1309 words differ
+screen.c,8204,yes,
+slider.c,14488,no,.text: 28 of 3630 words differ
+song.c,9532,no,.text: 6 of 2391 words differ
+songplay.c,1476,no,.text: 3 of 374 words differ
+sound.c,11732,no,.data: 6 of 13091 words differ; .text: 77 of 2939 words differ
+soundconv.c,3936,yes,
+soundfx.c,9716,yes,
+soundlayer.c,4080,yes,
+soundplay.c,6924,no,.text: 4 of 1746 words differ
+spectrum.c,7124,yes,
+sprite.c,8144,yes,
+strfile.c,1396,yes,
+system.c,1868,no,.text: 2 of 468 words differ
+texture.c,12972,yes,
+track.c,1532,yes,
+trackedit.c,69280,no,.text: 69 of 17377 words differ
+trackenv.c,4920,yes,
+tutorial.c,56572,no,.text: 11 of 14195 words differ
+undoredo.c,3996,yes,
+vecfont.c,5252,yes,
+vibuf.c,6816,yes,
+vid_effect.c,39832,no,.text: 40 of 9998 words differ
+vid_fxfunc.c,7372,yes,
+vid_fxproc.c,15376,no,.text: 1 of 3852 words differ
+vid_text.c,5444,no,.text: 4 of 1365 words differ
+vid_track.c,25700,yes,
+video.c,15964,no,.data: 4 of 170296 words differ; .text: 30 of 4015 words differ
+video_ed.c,50712,no,.text: 85 of 12711 words differ
+video_vu.c,8004,yes,
+videodec.c,3368,yes,
+vobuf.c,944,yes,
+vramview.c,800,no,.text: 10 of 201 words differ
+vstills.c,2404,no,.text: 5 of 603 words differ
+vu1man.c,1616,yes,
+wadload.c,11740,yes,
