@@ -1,0 +1,161 @@
+; Vector font drawing and a separate dummy upload. VF_Init in vecfont.c registers vf_micro
+; with VU1_AddCode. No direct dummy_micro reference was found. It builds 0x8001 in VI01 for
+; the GIF tag at qword zero and kicks that packet.
+; VF_START takes TOP in VI05, reads a value for the character from TOP + 1 and sets VI07 and
+; VI08 to TOP + 256. VI07 is the write address and VI08 the GIF packet base. NO_NEW_CHAR skips
+; the header update.
+;
+; .vutext +0x01020..+0x01380  (864 bytes)
+; EE addresses are bytes. MPG and branch addresses count instruction pairs.
+; Inside MPG, _$name is the EE label and name is the VU branch target.
+
+vf_micro:
+    DMAcnt 44
+    VIFNOP
+
+    ; .DVP.overlay..0x0.1800579.11.0
+    MPG 0x000, 88
+
+_$VecFont_CodeStart:                              ; VU 0x000
+VecFont_CodeStart:
+_$VF_INIT:                                        ; VU 0x000
+VF_INIT:
+    NOP                                       LQ.xyzw VF02, 2(VI00)
+    NOP                                       LQ.xyz VF01, 3(VI00)
+    NOP                                       IADDIU VI02, VI00, 32767
+    NOP                                       IADDIU VI01, VI00, 5
+    ITOF0[I].xyzw VF02, VF02                  LOI 0.4
+    NOP                                       MOVE.z VF04, VF01
+    NOP                                       IADDI VI03, VI02, 1
+    NOP                                       MFIR.z VF06, VI01
+    ADD.xy VF02, VF01, VF02                   MR32.yz VF03, VF02
+    MULi.z VF01, VF02, I                      LQ.y VF06, 0(VI00)
+    NOP                                       MOVE.y VF05, VF00
+    NOP                                       MR32.w VF04, VF00
+    NOP                                       MR32.xy VF01, VF03
+    NOP                                       MOVE.xy VF03, VF00
+    NOP                                       IADDI VI01, VI00, -1
+    NOP                                       XGKICK VI00
+    NOP                                       IADDIU VI04, VI00, 1023
+    NOP[E]                                    NOP
+    NOP                                       NOP
+
+_$VF_START:                                       ; VU 0x013
+VF_START:
+    NOP                                       XTOP VI05
+    NOP                                       ILW.x VI09, 1(VI05)
+    NOP                                       IADDIU VI07, VI05, 256
+    NOP                                       ILW.x VI06, 0(VI00)
+    NOP                                       IADD VI08, VI07, VI00
+    NOP                                       MFIR.x VF06, VI09
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       IBEQ VI06, VI01, NO_NEW_CHAR
+    NOP                                       SQ.xyz VF06, 0(VI07)
+    ADDy.x VF03, VF03, VF05y                  LQ.y VF04, 1(VI05)
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    ITOF12.y VF04, VF04                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       IBLTZ VI01, NO_NEW_CHAR
+    MULz.y VF05, VF04, VF01z                  NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    ADDy.x VF03, VF03, VF05y                  NOP
+
+_$NO_NEW_CHAR:                                    ; VU 0x02a
+NO_NEW_CHAR:
+    NOP                                       IAND VI10, VI09, VI02
+    NOP                                       IADD VI01, VI06, VI00
+    NOP                                       IBEQ VI10, VI00, NO_KICK
+    ADDA.xy ACC, VF03, VF02                   NOP
+    NOP                                       IADDI VI06, VI05, 2
+    NOP                                       IADDIU VI09, VI07, 1
+    NOP                                       IADD VI11, VI10, VI06
+    NOP                                       LQ.xy VF09, 0(VI06)
+    NOP                                       IADDIU VI06, VI06, 1
+    NOP                                       NOP
+    NOP                                       NOP
+    ITOF12.xy VF07, VF09                      IADDIU VI09, VI09, 1
+    NOP                                       LQ.xy VF09, 0(VI06)
+    NOP                                       IADDIU VI06, VI06, 1
+    NOP                                       NOP
+    MADD.xy VF08, VF07, VF01                  NOP
+    ITOF12.xy VF07, VF09                      IADDIU VI09, VI09, 1
+    NOP                                       LQ.xy VF09, 0(VI06)
+    NOP                                       IADDIU VI06, VI06, 1
+    FTOI4.xy VF04, VF08                       NOP
+    MADD.xy VF08, VF07, VF01                  IBEQ VI06, VI11, EXPL_vecfontvu1_vcl_VF_LOOP__EPI0
+    ITOF12.xy VF07, VF09                      IADDIU VI09, VI09, 1
+
+_$EXPL_vecfontvu1_vcl_VF_LOOP__MAIN_LOOP:         ; VU 0x040
+EXPL_vecfontvu1_vcl_VF_LOOP__MAIN_LOOP:
+    NOP                                       LQ.xy VF09, 0(VI06)
+    NOP                                       IADDIU VI06, VI06, 1
+    FTOI4.xy VF04, VF08                       SQ.xyzw VF04, -3(VI09)
+    MADD.xy VF08, VF07, VF01                  IBNE VI06, VI11, EXPL_vecfontvu1_vcl_VF_LOOP__MAIN_LOOP
+    ITOF12.xy VF07, VF09                      IADDIU VI09, VI09, 1
+
+_$EXPL_vecfontvu1_vcl_VF_LOOP__EPI0:              ; VU 0x045
+EXPL_vecfontvu1_vcl_VF_LOOP__EPI0:
+    NOP                                       NOP
+    NOP                                       SQ.xyzw VF04, -3(VI09)
+    FTOI4.xy VF04, VF08                       NOP
+    MADD.xy VF08, VF07, VF01                  NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       SQ.xyzw VF04, -2(VI09)
+    FTOI4.xy VF04, VF08                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       SQ.xyzw VF04, -1(VI09)
+    NOP                                       XGKICK VI08
+
+_$NO_KICK:                                        ; VU 0x052
+NO_KICK:
+    NOP                                       ISW.x VI03, 0(VI04)
+    NOP                                       XGKICK VI04
+    NOP[E]                                    NOP
+    NOP                                       NOP
+    NOP                                       B VF_START
+    NOP                                       NOP
+_$VecFont_CodeEnd:                                ; VU 0x058
+VecFont_CodeEnd:
+    .EndMPG
+    .EndDmaData
+
+    DMAend 0
+    VIFNOP
+    VIFNOP
+    .EndDmaData
+
+dummy_micro:
+    DMAcnt 6
+    VIFNOP
+
+    ; .DVP.overlay..0x0.1800579.21.1
+    MPG 0x000, 11
+    NOP                                       IADDIU VI01, VI00, 16384
+    NOP                                       IADD VI01, VI01, VI01
+    NOP                                       IADDIU VI01, VI01, 1
+    NOP                                       SQ.yz VF00, 0(VI00)
+    NOP                                       ISW.x VI01, 0(VI00)
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       XGKICK VI00
+    NOP[E]                                    NOP
+    NOP                                       NOP
+    .EndMPG
+    VIFNOP
+    VIFNOP
+    .EndDmaData
+
+    DMAend 0
+    VIFNOP
+    VIFNOP
+    .EndDmaData

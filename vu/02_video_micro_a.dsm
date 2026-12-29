@@ -1,0 +1,1069 @@
+; Tile and sprite effects for video, plus a flicker pass. VV_Init in video_vu.c registers A
+; through E via VU1_AddCode. select_language in language.c registers video_micro_flick.
+; The A through E labels mark distinct uploads with nested Y and X loops. A reads ITOP into
+; VI08, kicks that packet and sets VI04 to ITOP + 380. Its reciprocal uses VF10.z from input
+; qword 5. The loader relocates each program separately.
+;
+; .vutext +0x01380..+0x03020  (7328 bytes)
+; EE addresses are bytes. MPG and branch addresses count instruction pairs.
+; Inside MPG, _$name is the EE label and name is the VU branch target.
+
+video_micro_a:
+    DMAcnt 131
+    VIFNOP
+
+    ; .DVP.overlay..0x0.453635.14.0
+    MPG 0x000, *  ; 256 pairs
+
+_$VideoRenderA_CodeStart:                         ; VU 0x000
+VideoRenderA_CodeStart:
+_$INIT_A:                                         ; VU 0x000
+INIT_A:
+    NOP                                       XITOP VI08
+    NOP                                       LQ.zw VF11, 6(VI08)
+    NOP                                       LQ.z VF10, 5(VI08)
+    NOP                                       LQ.zw VF02, 4(VI08)
+    NOP                                       IADDIU VI04, VI08, 380
+    NOP                                       MR32.yz VF11, VF11
+    NOP                                       DIV Q, VF00w, VF10z
+    NOP                                       MR32.yz VF02, VF02
+    NOP                                       MR32.w VF02, VF00
+    NOP                                       MR32.xy VF11, VF11
+    NOP                                       LQ.xy VF05, 6(VI08)
+    NOP                                       MR32.xy VF10, VF02
+    NOP                                       LQ.xy VF03, 4(VI08)
+    MULq.w VF14, VF00, Q                      LQ.z VF02, 3(VI08)
+    NOP                                       ILW.x VI01, 3(VI08)
+    NOP[I]                                    LOI 0.7111111
+    ADDi.y VF16, VF00, I                      MOVE.y VF13, VF05
+    NOP                                       MOVE.y VF12, VF03
+    NOP                                       IADD VI06, VI01, VI00
+    NOP                                       MOVE.zw VF09, VF02
+    NOP                                       MOVE.z VF15, VF00
+    NOP                                       MOVE.z VF14, VF00
+    NOP                                       IADDIU VI07, VI00, 255
+    NOP                                       IADD VI05, VI04, VI00
+    NOP                                       IADDIU VI03, VI08, 0
+    NOP                                       LQ.xy VF08, 10(VI08)
+    NOP                                       LQ.xy VF07, 8(VI08)
+    NOP                                       LQ.xy VF06, 7(VI08)
+    NOP                                       LQ.w VF03, 5(VI08)
+    NOP                                       LQ.xy VF04, 5(VI08)
+    NOP                                       ILW.y VI02, 3(VI08)
+    NOP                                       LQ.xyzw VF01, 2(VI08)
+    NOP                                       XGKICK VI08
+
+_$Y_LOOP_A:                                       ; VU 0x021
+Y_LOOP_A:
+    ADD.y VF18, VF13, VF11                    MOVE.x VF17, VF03
+    ADD.y VF17, VF12, VF10                    MOVE.x VF18, VF05
+    NOP                                       SQ.xyzw VF01, 0(VI05)
+    NOP                                       MOVE.x VF13, VF05
+    NOP                                       MOVE.x VF12, VF03
+    NOP                                       IADDIU VI08, VI05, 1
+    SUB.xy VF15, VF17, VF04                   NOP
+    NOP                                       NOP
+    SUB.xy VF19, VF12, VF04                   NOP
+    SUB.xy VF14, VF12, VF04                   NOP
+    NOP                                       ELENG P, VF15
+    NOP                                       NOP
+    NOP                                       NOP
+    FTOI4.xy VF24, VF13                       NOP
+    FTOI4.xy VF09, VF18                       NOP
+    NOP                                       NOP
+    NOP                                       IADDIU VI08, VI08, 4
+    NOP                                       SQ.xy VF24, -4(VI08)
+    ADD.x VF17, VF17, VF10                    SQ.xy VF09, -2(VI08)
+    ADD.x VF12, VF12, VF10                    NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    ADD.x VF13, VF13, VF11                    NOP
+    ADD.x VF18, VF18, VF11                    NOP
+    NOP                                       ELENG P, VF14
+    NOP                                       MFP.w VF04, P
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    MULw.w VF04, VF04, VF14w                  NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    SUB.w VF04, VF00, VF04                    NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       IADDI VI06, VI06, -1
+    MAXx.w VF04, VF04, VF00x                  NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    SUB.xy VF15, VF17, VF04                   MOVE.xy VF21, VF15
+    MULw.w VF04, VF04, VF03w                  MOVE.xy VF20, VF19
+    SUB.xy VF19, VF12, VF04                   MFP.w VF15, P
+    SUB.xy VF14, VF12, VF04                   NOP
+    NOP                                       ELENG P, VF15
+    MULy.w VF04, VF04, VF16y                  NOP
+    MULw.w VF15, VF15, VF14w                  NOP
+    FTOI4.xy VF24, VF13                       NOP
+    FTOI4.xy VF09, VF18                       NOP
+    FTOI0.w VF04, VF04                        NOP
+    SUB.w VF15, VF00, VF15                    IADDIU VI08, VI08, 4
+    NOP                                       SQ.xy VF24, -4(VI08)
+    ADD.x VF17, VF17, VF10                    SQ.xy VF09, -2(VI08)
+    ADD.x VF12, VF12, VF10                    MTIR VI05, VF04w
+    MAXx.w VF15, VF15, VF00x                  NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       IAND VI05, VI05, VI07
+    MULw.w VF15, VF15, VF03w                  LQ.xy VF02, 0(VI05)
+    ADD.x VF13, VF13, VF11                    NOP
+    ADD.x VF18, VF18, VF11                    NOP
+    NOP                                       ELENG P, VF14
+    SUBx.y VF22, VF00, VF02x                  MFP.w VF04, P
+    MULy.w VF15, VF15, VF16y                  MR32.x VF22, VF02
+    NOP                                       NOP
+    NOP                                       NOP
+    MULw.w VF04, VF04, VF14w                  NOP
+    MULAx.xy ACC, VF22, VF21x                 NOP
+    MADDAy.xy ACC, VF02, VF21y                NOP
+    MADDw.xy VF09, VF04, VF00w                NOP
+    SUB.w VF04, VF00, VF04                    NOP
+    FTOI0.w VF15, VF15                        NOP
+    NOP                                       NOP
+    MULAx.xy ACC, VF06, VF09x                 IADDI VI06, VI06, -1
+    MAXx.w VF04, VF04, VF00x                  MOVE.xy VF22, VF20
+    MADDAy.xy ACC, VF07, VF09y                NOP
+    MADDw.xy VF09, VF08, VF00w                MTIR VI05, VF15w
+    SUB.xy VF15, VF17, VF04                   MOVE.xy VF21, VF15
+    MULw.w VF04, VF04, VF03w                  MOVE.xy VF20, VF19
+    SUB.xy VF19, VF12, VF04                   MFP.w VF15, P
+    SUB.xy VF14, VF12, VF04                   IAND VI05, VI05, VI07
+    FTOI4.xy VF09, VF09                       ELENG P, VF15
+    MULy.w VF04, VF04, VF16y                  LQ.xy VF23, 0(VI05)
+    MULw.w VF15, VF15, VF14w                  NOP
+    FTOI4.xy VF24, VF13                       NOP
+    FTOI4.xy VF09, VF18                       SQ.xyzw VF09, -5(VI08)
+    FTOI0.w VF04, VF04                        MR32.x VF02, VF23
+    SUB.w VF15, VF00, VF15                    IADDIU VI08, VI08, 4
+    SUBx.y VF02, VF00, VF23x                  SQ.xy VF24, -4(VI08)
+    ADD.x VF17, VF17, VF10                    SQ.xy VF09, -2(VI08)
+    ADD.x VF12, VF12, VF10                    MTIR VI05, VF04w
+    MAXx.w VF15, VF15, VF00x                  NOP
+    MULAx.xy ACC, VF02, VF22x                 NOP
+    MADDAy.xy ACC, VF23, VF22y                NOP
+    MADDw.xy VF09, VF04, VF00w                IAND VI05, VI05, VI07
+    MULw.w VF15, VF15, VF03w                  LQ.xy VF02, 0(VI05)
+    ADD.x VF13, VF13, VF11                    NOP
+    ADD.x VF18, VF18, VF11                    NOP
+    MULAx.xy ACC, VF06, VF09x                 ELENG P, VF14
+    SUBx.y VF22, VF00, VF02x                  MFP.w VF04, P
+    MULy.w VF15, VF15, VF16y                  MR32.x VF22, VF02
+    MADDAy.xy ACC, VF07, VF09y                NOP
+    MADDw.xy VF14, VF08, VF00w                NOP
+    MULw.w VF04, VF04, VF14w                  NOP
+    MULAx.xy ACC, VF22, VF21x                 NOP
+    MADDAy.xy ACC, VF02, VF21y                NOP
+    MADDw.xy VF09, VF04, VF00w                NOP
+    SUB.w VF04, VF00, VF04                    NOP
+    FTOI0.w VF15, VF15                        NOP
+    FTOI4.xy VF02, VF14                       NOP
+    MULAx.xy ACC, VF06, VF09x                 IADDI VI06, VI06, -1
+    MAXx.w VF04, VF04, VF00x                  MOVE.xy VF22, VF20
+    MADDAy.xy ACC, VF07, VF09y                NOP
+    MADDw.xy VF09, VF08, VF00w                MTIR VI05, VF15w
+
+_$EXPL_videovu1a_vcl_X_LOOP_A__MAIN_LOOP:         ; VU 0x096
+EXPL_videovu1a_vcl_X_LOOP_A__MAIN_LOOP:
+    SUB.xy VF15, VF17, VF04                   MOVE.xy VF21, VF15
+    MULw.w VF04, VF04, VF03w                  MOVE.xy VF20, VF19
+    SUB.xy VF19, VF12, VF04                   MFP.w VF15, P
+    SUB.xy VF14, VF12, VF04                   IAND VI05, VI05, VI07
+    FTOI4.xy VF09, VF09                       ELENG P, VF15
+    MULy.w VF04, VF04, VF16y                  LQ.xy VF23, 0(VI05)
+    MULw.w VF15, VF15, VF14w                  SQ.xyzw VF02, -11(VI08)
+    FTOI4.xy VF24, VF13                       NOP
+    FTOI4.xy VF09, VF18                       SQ.xyzw VF09, -5(VI08)
+    FTOI0.w VF04, VF04                        MR32.x VF02, VF23
+    SUB.w VF15, VF00, VF15                    IADDIU VI08, VI08, 4
+    SUBx.y VF02, VF00, VF23x                  SQ.xy VF24, -4(VI08)
+    ADD.x VF17, VF17, VF10                    SQ.xy VF09, -2(VI08)
+    ADD.x VF12, VF12, VF10                    MTIR VI05, VF04w
+    MAXx.w VF15, VF15, VF00x                  NOP
+    MULAx.xy ACC, VF02, VF22x                 NOP
+    MADDAy.xy ACC, VF23, VF22y                NOP
+    MADDw.xy VF09, VF04, VF00w                IAND VI05, VI05, VI07
+    MULw.w VF15, VF15, VF03w                  LQ.xy VF02, 0(VI05)
+    ADD.x VF13, VF13, VF11                    NOP
+    ADD.x VF18, VF18, VF11                    NOP
+    MULAx.xy ACC, VF06, VF09x                 ELENG P, VF14
+    SUBx.y VF22, VF00, VF02x                  MFP.w VF04, P
+    MULy.w VF15, VF15, VF16y                  MR32.x VF22, VF02
+    MADDAy.xy ACC, VF07, VF09y                NOP
+    MADDw.xy VF14, VF08, VF00w                NOP
+    MULw.w VF04, VF04, VF14w                  NOP
+    MULAx.xy ACC, VF22, VF21x                 NOP
+    MADDAy.xy ACC, VF02, VF21y                NOP
+    MADDw.xy VF09, VF04, VF00w                NOP
+    SUB.w VF04, VF00, VF04                    NOP
+    FTOI0.w VF15, VF15                        NOP
+    FTOI4.xy VF02, VF14                       NOP
+    MULAx.xy ACC, VF06, VF09x                 IADDI VI06, VI06, -1
+    MAXx.w VF04, VF04, VF00x                  MOVE.xy VF22, VF20
+    MADDAy.xy ACC, VF07, VF09y                IBGEZ VI06, EXPL_videovu1a_vcl_X_LOOP_A__MAIN_LOOP
+    MADDw.xy VF09, VF08, VF00w                MTIR VI05, VF15w
+    NOP                                       MOVE.xy VF21, VF15
+    MULw.w VF04, VF04, VF03w                  MOVE.xy VF20, VF19
+    NOP                                       MFP.w VF15, P
+    FTOI4.xy VF09, VF09                       IAND VI05, VI05, VI07
+    NOP                                       LQ.xy VF23, 0(VI05)
+    MULy.w VF04, VF04, VF16y                  SQ.xyzw VF02, -11(VI08)
+    MULw.w VF15, VF15, VF14w                  NOP
+    NOP                                       SQ.xyzw VF09, -5(VI08)
+    NOP                                       MR32.x VF02, VF23
+    FTOI0.w VF04, VF04                        NOP
+    SUB.w VF15, VF00, VF15                    NOP
+    SUBx.y VF02, VF00, VF23x                  NOP
+    NOP                                       NOP
+    NOP                                       MTIR VI05, VF04w
+    MAXx.w VF15, VF15, VF00x                  NOP
+    MULAx.xy ACC, VF02, VF22x                 NOP
+    MADDAy.xy ACC, VF23, VF22y                NOP
+    MADDw.xy VF09, VF04, VF00w                IAND VI05, VI05, VI07
+    MULw.w VF15, VF15, VF03w                  LQ.xy VF02, 0(VI05)
+    NOP                                       NOP
+    NOP                                       NOP
+    MULAx.xy ACC, VF06, VF09x                 NOP
+    SUBx.y VF22, VF00, VF02x                  NOP
+    MULy.w VF15, VF15, VF16y                  MR32.x VF22, VF02
+    MADDAy.xy ACC, VF07, VF09y                NOP
+    MADDw.xy VF14, VF08, VF00w                NOP
+    NOP                                       NOP
+    MULAx.xy ACC, VF22, VF21x                 MOVE.xy VF22, VF20
+    MADDAy.xy ACC, VF02, VF21y                NOP
+    MADDw.xy VF09, VF04, VF00w                NOP
+    FTOI0.w VF15, VF15                        NOP
+    FTOI4.xy VF02, VF14                       NOP
+    NOP                                       NOP
+    MULAx.xy ACC, VF06, VF09x                 NOP
+    MADDAy.xy ACC, VF07, VF09y                MTIR VI05, VF15w
+    MADDw.xy VF09, VF08, VF00w                SQ.xyzw VF02, -7(VI08)
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       IAND VI05, VI05, VI07
+    FTOI4.xy VF09, VF09                       LQ.xy VF23, 0(VI05)
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    SUBx.y VF02, VF00, VF23x                  SQ.xyzw VF09, -1(VI08)
+    NOP                                       MR32.x VF02, VF23
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    MULAx.xy ACC, VF02, VF22x                 NOP
+    MADDAy.xy ACC, VF23, VF22y                NOP
+    MADDw.xy VF09, VF04, VF00w                NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    MULAx.xy ACC, VF06, VF09x                 NOP
+    MADDAy.xy ACC, VF07, VF09y                NOP
+    MADDw.xy VF14, VF08, VF00w                NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    FTOI4.xy VF02, VF14                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       SQ.xyzw VF02, -3(VI08)
+    ADD.y VF13, VF13, VF11                    IADD VI05, VI03, VI00
+    ADD.y VF12, VF12, VF10                    IADDI VI02, VI02, -1
+    NOP                                       IADD VI03, VI04, VI00
+    NOP                                       XGKICK VI04
+    .EndMPG
+    VIFNOP
+
+    ; .DVP.overlay..unknvma.1909259.273.1
+    MPG 0x100, 5
+    NOP                                       IADD VI04, VI05, VI00
+    NOP                                       IBNE VI02, VI00, Y_LOOP_A
+    NOP                                       IADD VI06, VI01, VI00
+    NOP[E]                                    NOP
+    NOP                                       NOP
+_$VideoRenderA_CodeEnd:                           ; VU 0x105
+VideoRenderA_CodeEnd:
+    .EndMPG
+    .EndDmaData
+
+    DMAend 0
+    VIFNOP
+    VIFNOP
+    .EndDmaData
+
+video_micro_b:
+    DMAcnt 55
+    VIFNOP
+
+    ; .DVP.overlay..0x0.453635.24.2
+    MPG 0x000, 110
+
+_$VideoRenderB_CodeStart:                         ; VU 0x000
+VideoRenderB_CodeStart:
+_$INIT_B:                                         ; VU 0x000
+INIT_B:
+    NOP                                       XITOP VI08
+    NOP                                       LQ.zw VF11, 6(VI08)
+    NOP                                       LQ.zw VF10, 4(VI08)
+    NOP[I]                                    LOI 0.0625
+    ADDi.x VF12, VF00, I                      IADDIU VI04, VI08, 100
+    NOP                                       MR32.yz VF11, VF11
+    NOP                                       MR32.yz VF10, VF10
+    NOP                                       LQ.xy VF05, 6(VI08)
+    NOP                                       LQ.xy VF03, 4(VI08)
+    NOP                                       MR32.xy VF11, VF11
+    NOP                                       MR32.xy VF10, VF10
+    NOP                                       LQ.z VF02, 3(VI08)
+    NOP                                       ILW.x VI01, 3(VI08)
+    NOP                                       MOVE.y VF14, VF05
+    NOP                                       MOVE.y VF13, VF03
+    NOP                                       MOVE.z VF09, VF02
+    NOP                                       IADD VI07, VI01, VI00
+    NOP                                       MR32.w VF02, VF00
+    NOP                                       IADD VI06, VI00, VI00
+    NOP                                       IADD VI05, VI04, VI00
+    NOP                                       IADD VI03, VI08, VI00
+    NOP                                       LQ.xy VF08, 10(VI08)
+    NOP                                       LQ.xy VF07, 8(VI08)
+    NOP                                       LQ.xy VF06, 7(VI08)
+    NOP                                       LQ.w VF03, 5(VI08)
+    NOP                                       LQ.z VF03, 5(VI08)
+    NOP                                       LQ.xy VF04, 5(VI08)
+    NOP                                       ILW.y VI02, 3(VI08)
+    NOP                                       LQ.xyzw VF01, 2(VI08)
+    NOP                                       XGKICK VI08
+    NOP                                       MR32.w VF09, VF00
+
+_$Y_LOOP_B:                                       ; VU 0x01f
+Y_LOOP_B:
+    ADD.y VF16, VF14, VF11                    MOVE.x VF15, VF03
+    ADD.y VF15, VF13, VF10                    SQ.xyzw VF01, 0(VI05)
+    NOP                                       MOVE.x VF16, VF05
+    NOP                                       MOVE.x VF14, VF05
+    NOP                                       MOVE.x VF13, VF03
+    NOP                                       IADDIU VI08, VI05, 1
+    NOP                                       LQ.xy VF19, 0(VI06)
+    NOP                                       LQ.xy VF18, 11(VI06)
+    FTOI4.xy VF09, VF16                       NOP
+    SUBz.w VF04, VF00, VF03z                  IADDIU VI06, VI06, 1
+    MULw.xy VF19, VF19, VF03w                 IADDIU VI08, VI08, 4
+    MULw.xy VF18, VF18, VF03w                 NOP
+    NOP                                       SQ.xy VF09, -2(VI08)
+    NOP                                       NOP
+    ADD.xy VF19, VF19, VF04                   NOP
+    ADD.xy VF17, VF18, VF04                   NOP
+    FTOI4.xy VF18, VF14                       NOP
+    NOP                                       NOP
+    MULAz.xy ACC, VF19, VF03z                 NOP
+    MADDw.xy VF09, VF13, VF04w                NOP
+    MULAz.xy ACC, VF17, VF03z                 SQ.xy VF18, -4(VI08)
+    MADDw.xy VF02, VF15, VF04w                NOP
+    ADD.x VF13, VF13, VF10                    NOP
+    ADD.x VF15, VF15, VF10                    NOP
+    ADD.x VF16, VF16, VF11                    NOP
+    MULAx.xy ACC, VF06, VF02x                 NOP
+    MADDAy.xy ACC, VF07, VF02y                NOP
+    MADDw.xy VF17, VF08, VF00w                IADDI VI07, VI07, -1
+    ADD.x VF14, VF14, VF11                    NOP
+    MULAx.xy ACC, VF06, VF09x                 NOP
+    MADDAy.xy ACC, VF07, VF09y                NOP
+
+_$EXPL_videovu1b_vcl_X_LOOP_B__MAIN_LOOP:         ; VU 0x03e
+EXPL_videovu1b_vcl_X_LOOP_B__MAIN_LOOP:
+    SUBx.y VF17, VF17, VF12x                  LQ.xy VF19, 0(VI06)
+    MADDw.xy VF02, VF08, VF00w                LQ.xy VF18, 11(VI06)
+    FTOI4.xy VF09, VF16                       NOP
+    SUBz.w VF04, VF00, VF03z                  IADDIU VI06, VI06, 1
+    MULw.xy VF19, VF19, VF03w                 IADDIU VI08, VI08, 4
+    MULw.xy VF18, VF18, VF03w                 NOP
+    FTOI4.xy VF09, VF17                       SQ.xy VF09, -2(VI08)
+    SUBx.y VF02, VF02, VF12x                  NOP
+    ADD.xy VF19, VF19, VF04                   NOP
+    ADD.xy VF17, VF18, VF04                   NOP
+    FTOI4.xy VF18, VF14                       SQ.xyzw VF09, -5(VI08)
+    FTOI4.xy VF02, VF02                       NOP
+    MULAz.xy ACC, VF19, VF03z                 NOP
+    MADDw.xy VF09, VF13, VF04w                NOP
+    MULAz.xy ACC, VF17, VF03z                 SQ.xy VF18, -4(VI08)
+    MADDw.xy VF02, VF15, VF04w                SQ.xyzw VF02, -7(VI08)
+    ADD.x VF13, VF13, VF10                    NOP
+    ADD.x VF15, VF15, VF10                    NOP
+    ADD.x VF16, VF16, VF11                    NOP
+    MULAx.xy ACC, VF06, VF02x                 NOP
+    MADDAy.xy ACC, VF07, VF02y                NOP
+    MADDw.xy VF17, VF08, VF00w                IADDI VI07, VI07, -1
+    ADD.x VF14, VF14, VF11                    NOP
+    MULAx.xy ACC, VF06, VF09x                 IBGEZ VI07, EXPL_videovu1b_vcl_X_LOOP_B__MAIN_LOOP
+    MADDAy.xy ACC, VF07, VF09y                NOP
+    SUBx.y VF17, VF17, VF12x                  NOP
+    MADDw.xy VF02, VF08, VF00w                NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    FTOI4.xy VF09, VF17                       NOP
+    SUBx.y VF02, VF02, VF12x                  NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       SQ.xyzw VF09, -1(VI08)
+    FTOI4.xy VF02, VF02                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       SQ.xyzw VF02, -3(VI08)
+    ADD.y VF14, VF14, VF11                    IADD VI05, VI03, VI00
+    ADD.y VF13, VF13, VF10                    IADDI VI02, VI02, -1
+    NOP                                       IADD VI03, VI04, VI00
+    NOP                                       XGKICK VI04
+    NOP                                       IADD VI04, VI05, VI00
+    NOP                                       IBNE VI02, VI00, Y_LOOP_B
+    NOP                                       IADD VI07, VI01, VI00
+    NOP[E]                                    NOP
+    NOP                                       NOP
+_$VideoRenderB_CodeEnd:                           ; VU 0x06e
+VideoRenderB_CodeEnd:
+    .EndMPG
+    .EndDmaData
+
+    DMAend 0
+    VIFNOP
+    VIFNOP
+    .EndDmaData
+
+video_micro_c:
+    DMAcnt 105
+    VIFNOP
+
+    ; .DVP.overlay..0x0.453635.34.3
+    MPG 0x000, 210
+
+_$VideoRenderC_CodeStart:                         ; VU 0x000
+VideoRenderC_CodeStart:
+_$INIT_C:                                         ; VU 0x000
+INIT_C:
+    NOP                                       LQ.w VF03, 5(VI00)
+    NOP                                       LQ.zw VF12, 6(VI00)
+    NOP                                       LQ.zw VF11, 4(VI00)
+    NOP[I]                                    LOI 0.0625
+    ADDi.x VF15, VF00, I                      DIV Q, VF00w, VF03w
+    NOP                                       MR32.yz VF12, VF12
+    NOP                                       MR32.yz VF03, VF11
+    NOP                                       IADDIU VI05, VI00, 512
+    NOP                                       LQ.xy VF05, 6(VI00)
+    NOP                                       MR32.xy VF12, VF12
+    NOP                                       MR32.xy VF11, VF03
+    MULq.w VF12, VF00, Q                      LQ.z VF03, 5(VI00)
+    NOP                                       LQ.xy VF03, 4(VI00)
+    NOP                                       LQ.z VF02, 3(VI00)
+    NOP                                       ILW.x VI02, 3(VI00)
+    MULz.w VF04, VF12, VF03z                  MOVE.y VF14, VF05
+    NOP                                       MOVE.y VF13, VF03
+    NOP                                       MOVE.z VF10, VF02
+    NOP                                       IADD VI06, VI02, VI00
+    NOP                                       MOVE.z VF16, VF00
+    NOP                                       MR32.w VF05, VF00
+    NOP                                       IADD VI01, VI05, VI00
+    NOP                                       IADDIU VI04, VI00, 0
+    NOP                                       LQ.xy VF09, 10(VI00)
+    NOP                                       LQ.xy VF08, 9(VI00)
+    NOP                                       LQ.xy VF07, 8(VI00)
+    NOP                                       LQ.xy VF06, 7(VI00)
+    NOP                                       LQ.xy VF04, 5(VI00)
+    NOP                                       ILW.y VI03, 3(VI00)
+    NOP                                       LQ.xyzw VF01, 2(VI00)
+    NOP                                       XGKICK VI00
+    NOP                                       MOVE.z VF17, VF00
+
+_$Y_LOOP_C:                                       ; VU 0x020
+Y_LOOP_C:
+    ADD.y VF19, VF14, VF12                    IADDIU VI07, VI01, 1
+    ADD.y VF18, VF13, VF11                    SQ.xyzw VF01, 0(VI01)
+    NOP                                       MOVE.x VF19, VF05
+    NOP                                       MOVE.x VF18, VF03
+    NOP                                       MOVE.x VF14, VF05
+    NOP                                       MOVE.x VF13, VF03
+    NOP                                       FCSET 0x000000
+    SUB.xy VF17, VF13, VF04                   NOP
+    SUB.xy VF20, VF18, VF04                   NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    FTOI4.xy VF24, VF14                       ELENG P, VF17
+    MUL.xy VF22, VF20, VF20                   IADDIU VI07, VI07, 4
+    NOP                                       NOP
+    NOP                                       NOP
+    FTOI4.xy VF24, VF19                       SQ.xy VF24, -4(VI07)
+    ADDy.x VF22, VF22, VF22y                  NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       SQ.xy VF24, -2(VI07)
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       ESQRT P, VF22x
+    NOP                                       MFP.w VF17, P
+    NOP                                       MOVE.xy VF22, VF13
+    ADD.x VF13, VF13, VF11                    NOP
+    NOP                                       NOP
+    SUB.w VF17, VF03, VF17                    NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    MAXx.w VF16, VF17, VF00x                  NOP
+    NOP                                       NOP
+    NOP                                       IADDI VI06, VI06, -1
+    ADD.x VF14, VF14, VF12                    MFP.w VF17, P
+    MULw.xy VF02, VF17, VF16w                 NOP
+    ADD.x VF18, VF18, VF11                    MOVE.xy VF21, VF18
+    NOP                                       NOP
+    SUB.w VF17, VF03, VF17                    NOP
+    MULw.xy VF23, VF02, VF04w                 NOP
+    ADD.x VF19, VF19, VF12                    NOP
+    SUB.xy VF17, VF13, VF04                   MOVE.xy VF16, VF17
+    SUB.xy VF20, VF18, VF04                   MOVE.xy VF02, VF20
+    ADD.xy VF23, VF22, VF23                   NOP
+    MAXx.w VF17, VF17, VF00x                  NOP
+    FTOI4.xy VF24, VF14                       ELENG P, VF17
+    MUL.xy VF22, VF20, VF20                   IADDIU VI07, VI07, 4
+    SUB.xy VF25, VF23, VF04                   NOP
+    MULw.xy VF10, VF02, VF17w                 NOP
+    FTOI4.xy VF24, VF19                       SQ.xy VF24, -4(VI07)
+    ADDy.x VF22, VF22, VF22y                  NOP
+    MUL.xy VF16, VF16, VF25                   NOP
+    MULw.xy VF10, VF10, VF04w                 NOP
+    MULAx.xy ACC, VF06, VF23x                 SQ.xy VF24, -2(VI07)
+    MADDAy.xy ACC, VF07, VF23y                NOP
+    ADDy.x VF16, VF16, VF16y                  NOP
+    ADD.xy VF23, VF21, VF10                   NOP
+    MADDAz.xy ACC, VF08, VF00z                NOP
+    MADDw.xy VF10, VF09, VF00w                NOP
+    CLIPw.xyz VF16, VF05w                     NOP
+    SUB.xy VF16, VF23, VF04                   NOP
+    MULAx.xy ACC, VF06, VF23x                 NOP
+    MADDAy.xy ACC, VF07, VF23y                ESQRT P, VF22x
+    SUBx.y VF10, VF10, VF15x                  MFP.w VF17, P
+    MUL.xy VF16, VF02, VF16                   MOVE.xy VF22, VF13
+    ADD.x VF13, VF13, VF11                    FCAND VI01, 0x002082
+    MADDAz.xy ACC, VF08, VF00z                IADDIU VI01, VI01, 32767
+    SUB.w VF17, VF03, VF17                    MFIR.w VF02, VI01
+    ADDy.x VF16, VF16, VF16y                  NOP
+    MADDw.xy VF23, VF09, VF00w                NOP
+    FTOI4.xy VF02, VF10                       NOP
+    MAXx.w VF16, VF17, VF00x                  NOP
+    CLIPw.xyz VF16, VF05w                     NOP
+    SUBx.y VF23, VF23, VF15x                  IADDI VI06, VI06, -1
+    ADD.x VF14, VF14, VF12                    MFP.w VF17, P
+    MULw.xy VF02, VF17, VF16w                 SQ.xyzw VF02, -7(VI07)
+    ADD.x VF18, VF18, VF11                    MOVE.xy VF21, VF18
+    FTOI4.xy VF10, VF23                       FCAND VI01, 0x002082
+    SUB.w VF17, VF03, VF17                    IADDIU VI01, VI01, 32767
+    MULw.xy VF23, VF02, VF04w                 NOP
+    ADD.x VF19, VF19, VF12                    MFIR.w VF10, VI01
+
+_$EXPL_videovu1c_vcl_X_LOOP_C__MAIN_LOOP:         ; VU 0x077
+EXPL_videovu1c_vcl_X_LOOP_C__MAIN_LOOP:
+    SUB.xy VF17, VF13, VF04                   MOVE.xy VF16, VF17
+    SUB.xy VF20, VF18, VF04                   MOVE.xy VF02, VF20
+    ADD.xy VF23, VF22, VF23                   NOP
+    MAXx.w VF17, VF17, VF00x                  SQ.xyzw VF10, -5(VI07)
+    FTOI4.xy VF24, VF14                       ELENG P, VF17
+    MUL.xy VF22, VF20, VF20                   IADDIU VI07, VI07, 4
+    SUB.xy VF25, VF23, VF04                   NOP
+    MULw.xy VF10, VF02, VF17w                 NOP
+    FTOI4.xy VF24, VF19                       SQ.xy VF24, -4(VI07)
+    ADDy.x VF22, VF22, VF22y                  NOP
+    MUL.xy VF16, VF16, VF25                   NOP
+    MULw.xy VF10, VF10, VF04w                 NOP
+    MULAx.xy ACC, VF06, VF23x                 SQ.xy VF24, -2(VI07)
+    MADDAy.xy ACC, VF07, VF23y                NOP
+    ADDy.x VF16, VF16, VF16y                  NOP
+    ADD.xy VF23, VF21, VF10                   NOP
+    MADDAz.xy ACC, VF08, VF00z                NOP
+    MADDw.xy VF10, VF09, VF00w                NOP
+    CLIPw.xyz VF16, VF05w                     NOP
+    SUB.xy VF16, VF23, VF04                   NOP
+    MULAx.xy ACC, VF06, VF23x                 NOP
+    MADDAy.xy ACC, VF07, VF23y                ESQRT P, VF22x
+    SUBx.y VF10, VF10, VF15x                  MFP.w VF17, P
+    MUL.xy VF16, VF02, VF16                   MOVE.xy VF22, VF13
+    ADD.x VF13, VF13, VF11                    FCAND VI01, 0x002082
+    MADDAz.xy ACC, VF08, VF00z                IADDIU VI01, VI01, 32767
+    SUB.w VF17, VF03, VF17                    MFIR.w VF02, VI01
+    ADDy.x VF16, VF16, VF16y                  NOP
+    MADDw.xy VF23, VF09, VF00w                NOP
+    FTOI4.xy VF02, VF10                       NOP
+    MAXx.w VF16, VF17, VF00x                  NOP
+    CLIPw.xyz VF16, VF05w                     NOP
+    SUBx.y VF23, VF23, VF15x                  IADDI VI06, VI06, -1
+    ADD.x VF14, VF14, VF12                    MFP.w VF17, P
+    MULw.xy VF02, VF17, VF16w                 SQ.xyzw VF02, -7(VI07)
+    ADD.x VF18, VF18, VF11                    MOVE.xy VF21, VF18
+    FTOI4.xy VF10, VF23                       FCAND VI01, 0x002082
+    SUB.w VF17, VF03, VF17                    IADDIU VI01, VI01, 32767
+    MULw.xy VF23, VF02, VF04w                 IBGEZ VI06, EXPL_videovu1c_vcl_X_LOOP_C__MAIN_LOOP
+    ADD.x VF19, VF19, VF12                    MFIR.w VF10, VI01
+    NOP                                       MOVE.xy VF16, VF17
+    MAXx.w VF17, VF17, VF00x                  MOVE.xy VF02, VF20
+    ADD.xy VF23, VF22, VF23                   NOP
+    NOP                                       SQ.xyzw VF10, -5(VI07)
+    NOP                                       NOP
+    MULw.xy VF10, VF02, VF17w                 NOP
+    SUB.xy VF25, VF23, VF04                   NOP
+    MULAx.xy ACC, VF06, VF23x                 NOP
+    MADDAy.xy ACC, VF07, VF23y                NOP
+    MULw.xy VF10, VF10, VF04w                 NOP
+    MUL.xy VF16, VF16, VF25                   NOP
+    MADDAz.xy ACC, VF08, VF00z                NOP
+    NOP                                       NOP
+    ADD.xy VF23, VF21, VF10                   NOP
+    ADDy.x VF16, VF16, VF16y                  NOP
+    MADDw.xy VF10, VF09, VF00w                NOP
+    NOP                                       NOP
+    MULAx.xy ACC, VF06, VF23x                 NOP
+    CLIPw.xyz VF16, VF05w                     NOP
+    SUB.xy VF16, VF23, VF04                   NOP
+    MADDAy.xy ACC, VF07, VF23y                NOP
+    SUBx.y VF10, VF10, VF15x                  NOP
+    MADDAz.xy ACC, VF08, VF00z                FCAND VI01, 0x002082
+    MUL.xy VF16, VF02, VF16                   IADDIU VI01, VI01, 32767
+    MADDw.xy VF23, VF09, VF00w                MFIR.w VF02, VI01
+    FTOI4.xy VF02, VF10                       NOP
+    NOP                                       NOP
+    ADDy.x VF16, VF16, VF16y                  NOP
+    SUBx.y VF23, VF23, VF15x                  NOP
+    NOP                                       SQ.xyzw VF02, -3(VI07)
+    NOP                                       NOP
+    CLIPw.xyz VF16, VF05w                     NOP
+    FTOI4.xy VF10, VF23                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       FCAND VI01, 0x002082
+    NOP                                       IADDIU VI01, VI01, 32767
+    NOP                                       MFIR.w VF10, VI01
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       SQ.xyzw VF10, -1(VI07)
+    ADD.y VF14, VF14, VF12                    IADD VI01, VI04, VI00
+    ADD.y VF13, VF13, VF11                    IADDI VI03, VI03, -1
+    NOP                                       IADD VI04, VI05, VI00
+    NOP                                       XGKICK VI05
+    NOP                                       IADD VI05, VI01, VI00
+    NOP                                       IBNE VI03, VI00, Y_LOOP_C
+    NOP                                       IADD VI06, VI02, VI00
+    NOP[E]                                    NOP
+    NOP                                       NOP
+_$VideoRenderC_CodeEnd:                           ; VU 0x0d2
+VideoRenderC_CodeEnd:
+    .EndMPG
+    .EndDmaData
+
+    DMAend 0
+    VIFNOP
+    VIFNOP
+    .EndDmaData
+
+video_micro_d:
+    DMAcnt 65
+    VIFNOP
+
+    ; .DVP.overlay..0x0.453635.44.4
+    MPG 0x000, 130
+
+_$VideoRenderD_CodeStart:                         ; VU 0x000
+VideoRenderD_CodeStart:
+_$INIT_D:                                         ; VU 0x000
+INIT_D:
+    NOP                                       LQ.zw VF13, 6(VI00)
+    NOP                                       LQ.zw VF03, 4(VI00)
+    NOP                                       IADDIU VI07, VI00, 16384
+    NOP[I]                                    LOI 0.0625
+    ADDi.x VF14, VF00, I                      MR32.yz VF13, VF13
+    NOP                                       MR32.yz VF03, VF03
+    NOP                                       IADDIU VI04, VI00, 512
+    NOP                                       LQ.xy VF05, 6(VI00)
+    NOP                                       MR32.xy VF13, VF13
+    NOP                                       MR32.xy VF12, VF03
+    NOP                                       LQ.xy VF03, 4(VI00)
+    NOP                                       LQ.z VF02, 3(VI00)
+    NOP                                       ILW.x VI01, 3(VI00)
+    NOP                                       IADD VI07, VI07, VI07
+    NOP                                       MOVE.xy VF15, VF03
+    NOP                                       MOVE.x VF11, VF05
+    NOP                                       IADD VI06, VI01, VI00
+    NOP                                       MOVE.z VF10, VF02
+    NOP                                       MR32.w VF10, VF00
+    NOP                                       IADD VI05, VI04, VI00
+    NOP                                       IADDIU VI03, VI00, 0
+    NOP                                       LQ.xy VF09, 10(VI00)
+    NOP                                       LQ.xy VF08, 9(VI00)
+    NOP                                       LQ.xy VF07, 8(VI00)
+    NOP                                       LQ.xy VF06, 7(VI00)
+    NOP                                       LQ.w VF03, 5(VI00)
+    NOP                                       LQ.z VF03, 5(VI00)
+    NOP                                       LQ.xy VF04, 5(VI00)
+    NOP                                       ILW.y VI02, 3(VI00)
+    NOP                                       LQ.xyzw VF01, 2(VI00)
+    NOP                                       XGKICK VI00
+    NOP                                       MFIR.w VF02, VI07
+
+_$Y_LOOP_D:                                       ; VU 0x020
+Y_LOOP_D:
+    ADD.xy VF17, VF05, VF13                   IADDIU VI07, VI05, 1
+    ADD.xy VF16, VF15, VF12                   SQ.xyzw VF01, 0(VI05)
+    SUB.xy VF18, VF15, VF04                   NOP
+    MULz.z VF04, VF03, VF03z                  NOP
+    FTOI4.xy VF19, VF05                       IADDIU VI07, VI07, 8
+    FTOI4.xy VF10, VF17                       NOP
+    MULz.xy VF18, VF18, VF03z                 NOP
+    MULw.z VF04, VF04, VF03w                  NOP
+    NOP                                       MOVE.y VF11, VF19
+    NOP                                       SQ.xy VF19, -8(VI07)
+    NOP                                       MOVE.y VF19, VF10
+    ADDz.y VF18, VF18, VF04z                  SQ.xy VF10, -2(VI07)
+    ADD.x VF05, VF05, VF13                    MOVE.y VF10, VF11
+    NOP                                       NOP
+    ADD.x VF17, VF17, VF13                    SQ.xy VF19, -6(VI07)
+    ADD.xy VF19, VF15, VF18                   NOP
+    ADD.xy VF18, VF16, VF18                   SQ.xy VF10, -4(VI07)
+    NOP                                       NOP
+    ADD.x VF15, VF15, VF12                    NOP
+    MULAx.xy ACC, VF06, VF19x                 NOP
+    MADDAy.xy ACC, VF07, VF19y                NOP
+    MADDAz.xy ACC, VF08, VF00z                NOP
+    MADDw.xy VF02, VF09, VF00w                NOP
+    MULAx.xy ACC, VF06, VF18x                 NOP
+    MADDAy.xy ACC, VF07, VF18y                MOVE.y VF10, VF19
+    MADDAz.xy ACC, VF08, VF00z                MOVE.y VF19, VF18
+    FTOI4.xy VF02, VF02                       NOP
+    MADDw.xy VF20, VF09, VF00w                NOP
+    MULAx.xy ACC, VF06, VF19x                 NOP
+    MADDAy.xy ACC, VF07, VF19y                MOVE.y VF10, VF10
+    MADDAz.xy ACC, VF08, VF00z                SQ.xyzw VF02, -7(VI07)
+    SUBx.xy VF19, VF20, VF14x                 NOP
+    MADDw.xy VF02, VF09, VF00w                NOP
+    MULAx.xy ACC, VF06, VF18x                 NOP
+    MADDAy.xy ACC, VF07, VF10y                IADDI VI06, VI06, -1
+    FTOI4.xy VF10, VF19                       NOP
+    SUBx.y VF02, VF02, VF14x                  IBEQ VI06, VI00, EXPL_videovu1d_vcl_X_LOOP_D__EPI0
+    MADDAz.xy ACC, VF08, VF00z                NOP
+
+_$EXPL_videovu1d_vcl_X_LOOP_D__MAIN_LOOP:         ; VU 0x046
+EXPL_videovu1d_vcl_X_LOOP_D__MAIN_LOOP:
+    SUB.xy VF18, VF15, VF04                   NOP
+    MULz.z VF04, VF03, VF03z                  SQ.xyzw VF10, -1(VI07)
+    FTOI4.xy VF19, VF05                       IADDIU VI07, VI07, 8
+    FTOI4.xy VF10, VF17                       NOP
+    MULz.xy VF18, VF18, VF03z                 NOP
+    MULw.z VF04, VF04, VF03w                  NOP
+    FTOI4.xy VF02, VF02                       MOVE.y VF11, VF19
+    MADDw.xy VF20, VF09, VF00w                SQ.xy VF19, -8(VI07)
+    ADD.x VF16, VF16, VF12                    MOVE.y VF19, VF10
+    ADDz.y VF18, VF18, VF04z                  SQ.xy VF10, -2(VI07)
+    ADD.x VF05, VF05, VF13                    MOVE.y VF10, VF11
+    SUBx.x VF20, VF20, VF14x                  SQ.xyzw VF02, -13(VI07)
+    ADD.x VF17, VF17, VF13                    SQ.xy VF19, -6(VI07)
+    ADD.xy VF19, VF15, VF18                   NOP
+    ADD.xy VF18, VF16, VF18                   SQ.xy VF10, -4(VI07)
+    FTOI4.xy VF10, VF20                       NOP
+    ADD.x VF15, VF15, VF12                    NOP
+    MULAx.xy ACC, VF06, VF19x                 NOP
+    MADDAy.xy ACC, VF07, VF19y                NOP
+    MADDAz.xy ACC, VF08, VF00z                SQ.xyzw VF10, -11(VI07)
+    MADDw.xy VF02, VF09, VF00w                NOP
+    MULAx.xy ACC, VF06, VF18x                 NOP
+    MADDAy.xy ACC, VF07, VF18y                MOVE.y VF10, VF19
+    MADDAz.xy ACC, VF08, VF00z                MOVE.y VF19, VF18
+    FTOI4.xy VF02, VF02                       NOP
+    MADDw.xy VF20, VF09, VF00w                NOP
+    MULAx.xy ACC, VF06, VF19x                 NOP
+    MADDAy.xy ACC, VF07, VF19y                MOVE.y VF10, VF10
+    MADDAz.xy ACC, VF08, VF00z                SQ.xyzw VF02, -7(VI07)
+    SUBx.xy VF19, VF20, VF14x                 NOP
+    MADDw.xy VF02, VF09, VF00w                NOP
+    MULAx.xy ACC, VF06, VF18x                 NOP
+    MADDAy.xy ACC, VF07, VF10y                IADDI VI06, VI06, -1
+    FTOI4.xy VF10, VF19                       NOP
+    SUBx.y VF02, VF02, VF14x                  IBNE VI06, VI00, EXPL_videovu1d_vcl_X_LOOP_D__MAIN_LOOP
+    MADDAz.xy ACC, VF08, VF00z                NOP
+
+_$EXPL_videovu1d_vcl_X_LOOP_D__EPI0:              ; VU 0x06a
+EXPL_videovu1d_vcl_X_LOOP_D__EPI0:
+    MADDw.xy VF20, VF09, VF00w                NOP
+    ADD.x VF16, VF16, VF12                    SQ.xyzw VF10, -1(VI07)
+    FTOI4.xy VF02, VF02                       NOP
+    NOP                                       NOP
+    SUBx.x VF20, VF20, VF14x                  NOP
+    NOP                                       NOP
+    NOP                                       SQ.xyzw VF02, -5(VI07)
+    NOP                                       NOP
+    FTOI4.xy VF10, VF20                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       SQ.xyzw VF10, -3(VI07)
+    ADD.y VF03, VF03, VF12                    IADD VI05, VI03, VI00
+    ADD.y VF05, VF05, VF13                    IADDI VI02, VI02, -1
+    NOP                                       MOVE.x VF05, VF11
+    NOP                                       IADD VI03, VI04, VI00
+    NOP                                       MOVE.xy VF15, VF03
+    NOP                                       XGKICK VI04
+    NOP                                       IADD VI04, VI05, VI00
+    NOP                                       IBNE VI02, VI00, Y_LOOP_D
+    NOP                                       IADD VI06, VI01, VI00
+    NOP[E]                                    NOP
+    NOP                                       NOP
+_$VideoRenderD_CodeEnd:                           ; VU 0x082
+VideoRenderD_CodeEnd:
+    .EndMPG
+    .EndDmaData
+
+    DMAend 0
+    VIFNOP
+    VIFNOP
+    .EndDmaData
+
+video_micro_e:
+    DMAcnt 52
+    VIFNOP
+
+    ; .DVP.overlay..0x0.453635.54.5
+    MPG 0x000, 104
+
+_$VideoRenderE_CodeStart:                         ; VU 0x000
+VideoRenderE_CodeStart:
+_$INIT_E:                                         ; VU 0x000
+INIT_E:
+    NOP                                       XITOP VI09
+    NOP                                       LQ.zw VF11, 6(VI09)
+    NOP                                       LQ.zw VF10, 4(VI09)
+    NOP                                       IADDIU VI05, VI09, 440
+    NOP                                       MR32.w VF02, VF00
+    NOP                                       MR32.yz VF11, VF11
+    NOP                                       MR32.yz VF02, VF10
+    NOP                                       LQ.xy VF05, 6(VI09)
+    NOP                                       LQ.xy VF03, 4(VI09)
+    NOP                                       MR32.xy VF11, VF11
+    NOP                                       MR32.xy VF10, VF02
+    NOP                                       LQ.z VF02, 3(VI09)
+    NOP[I]                                    LOI 0.0625
+    ADDi.x VF12, VF00, I                      ILW.x VI01, 3(VI09)
+    NOP                                       MOVE.y VF12, VF03
+    NOP                                       MOVE.zw VF09, VF02
+    NOP                                       MOVE.y VF13, VF05
+    NOP                                       IADD VI07, VI01, VI00
+    NOP                                       ISUBIU VI08, VI09, 1
+    NOP                                       IADD VI06, VI05, VI00
+    NOP                                       IADDIU VI04, VI09, 0
+    NOP                                       LQ.xy VF08, 10(VI09)
+    NOP                                       LQ.xy VF07, 8(VI09)
+    NOP                                       LQ.xy VF06, 7(VI09)
+    NOP                                       ILW.z VI03, 5(VI09)
+    NOP                                       LQ.xy VF04, 5(VI09)
+    NOP                                       ILW.y VI02, 3(VI09)
+    NOP                                       LQ.xyzw VF01, 2(VI09)
+    NOP                                       XGKICK VI09
+    NOP                                       IADDIU VI09, VI00, 0
+
+_$Y_LOOP_E:                                       ; VU 0x01e
+Y_LOOP_E:
+    ADD.y VF16, VF13, VF11                    IADDIU VI10, VI00, 0
+    ADD.y VF03, VF12, VF10                    SQ.xyzw VF01, 0(VI06)
+    NOP                                       MOVE.x VF16, VF05
+    NOP                                       MOVE.x VF15, VF03
+    NOP                                       MOVE.x VF13, VF05
+    NOP                                       MOVE.x VF14, VF03
+    NOP                                       IADDIU VI11, VI06, 1
+    MULAx.xy ACC, VF06, VF14x                 IADD VI06, VI09, VI03
+    MADDAy.xy ACC, VF07, VF12y                LQ.x VF19, 0(VI10)
+    MADDAw.xy ACC, VF08, VF00w                IAND VI06, VI06, VI08
+    NOP                                       LQ.x VF20, 0(VI10)
+    NOP                                       LQ.x VF18, 0(VI06)
+    ADDx.y VF18, VF00, VF19x                  LQ.x VF17, 0(VI09)
+    FTOI4.xy VF19, VF16                       IADD VI06, VI10, VI03
+    ADDx.y VF17, VF00, VF20x                  NOP
+    NOP                                       NOP
+    MUL.xy VF02, VF04, VF18                   IAND VI10, VI06, VI08
+    FTOI4.xy VF18, VF13                       SQ.xy VF19, 2(VI11)
+    MUL.xy VF17, VF04, VF17                   IADDIU VI11, VI11, 4
+    ADD.x VF14, VF14, VF10                    NOP
+    ADD.x VF16, VF16, VF11                    NOP
+    ADD.x VF13, VF13, VF11                    SQ.xy VF18, -4(VI11)
+    MADDw.xy VF17, VF17, VF00w                NOP
+    MULAx.xy ACC, VF06, VF15x                 NOP
+    MADDAy.xy ACC, VF07, VF03y                NOP
+    MADDAw.xy ACC, VF08, VF00w                IADDI VI07, VI07, -1
+    SUBx.y VF17, VF17, VF12x                  NOP
+    MADDw.xy VF09, VF02, VF00w                NOP
+    ADD.x VF15, VF15, VF10                    NOP
+
+_$EXPL_videovu1e_vcl_X_LOOP_E__MAIN_LOOP:         ; VU 0x03b
+EXPL_videovu1e_vcl_X_LOOP_E__MAIN_LOOP:
+    MULAx.xy ACC, VF06, VF14x                 IADD VI06, VI09, VI03
+    MADDAy.xy ACC, VF07, VF12y                LQ.x VF19, 0(VI10)
+    MADDAw.xy ACC, VF08, VF00w                IAND VI06, VI06, VI08
+    FTOI4.xy VF02, VF17                       LQ.x VF20, 0(VI10)
+    SUBx.y VF09, VF09, VF12x                  LQ.x VF18, 0(VI06)
+    ADDx.y VF18, VF00, VF19x                  LQ.x VF17, 0(VI09)
+    FTOI4.xy VF19, VF16                       IADD VI06, VI10, VI03
+    ADDx.y VF17, VF00, VF20x                  SQ.xyzw VF02, -3(VI11)
+    FTOI4.xy VF09, VF09                       NOP
+    MUL.xy VF02, VF04, VF18                   IAND VI10, VI06, VI08
+    FTOI4.xy VF18, VF13                       SQ.xy VF19, 2(VI11)
+    MUL.xy VF17, VF04, VF17                   IADDIU VI11, VI11, 4
+    ADD.x VF14, VF14, VF10                    SQ.xyzw VF09, -5(VI11)
+    ADD.x VF16, VF16, VF11                    NOP
+    ADD.x VF13, VF13, VF11                    SQ.xy VF18, -4(VI11)
+    MADDw.xy VF17, VF17, VF00w                NOP
+    MULAx.xy ACC, VF06, VF15x                 NOP
+    MADDAy.xy ACC, VF07, VF03y                NOP
+    MADDAw.xy ACC, VF08, VF00w                IADDI VI07, VI07, -1
+    SUBx.y VF17, VF17, VF12x                  NOP
+    MADDw.xy VF09, VF02, VF00w                IBGEZ VI07, EXPL_videovu1e_vcl_X_LOOP_E__MAIN_LOOP
+    ADD.x VF15, VF15, VF10                    NOP
+    NOP                                       NOP
+    FTOI4.xy VF02, VF17                       NOP
+    SUBx.y VF09, VF09, VF12x                  NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       SQ.xyzw VF02, -3(VI11)
+    FTOI4.xy VF09, VF09                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       SQ.xyzw VF09, -1(VI11)
+    ADD.y VF13, VF13, VF11                    IADD VI09, VI09, VI03
+    ADD.y VF12, VF12, VF10                    IADD VI06, VI04, VI00
+    NOP                                       IADDI VI02, VI02, -1
+    NOP                                       IAND VI09, VI09, VI08
+    NOP                                       IADD VI04, VI05, VI00
+    NOP                                       XGKICK VI05
+    NOP                                       IADD VI05, VI06, VI00
+    NOP                                       IBNE VI02, VI00, Y_LOOP_E
+    NOP                                       IADD VI07, VI01, VI00
+    NOP[E]                                    NOP
+    NOP                                       NOP
+    .space 8  ; Zero pair (ADDx and LQ, both masks empty)
+_$VideoRenderE_CodeEnd:                           ; VU 0x068
+VideoRenderE_CodeEnd:
+    .EndMPG
+    .EndDmaData
+
+    DMAend 0
+    VIFNOP
+    VIFNOP
+    .EndDmaData
+
+video_micro_flick:
+    DMAcnt 38
+    VIFNOP
+
+    ; .DVP.overlay..0x0.453635.64.6
+    MPG 0x000, 76
+
+_$VideoFlick_CodeStart:                           ; VU 0x000
+VideoFlick_CodeStart:
+_$INIT_FLICK:                                     ; VU 0x000
+INIT_FLICK:
+    ADDx[I].zw VF13, VF00, VF00x              LOI 64.0
+    ADDi[I].x VF11, VF00, I                   LOI 1728.0
+    ADDi[I].x VF09, VF00, I                   LOI 1792.0
+    ADDx.zw VF12, VF00, VF00x                 IADDIU VI03, VI00, 900
+    ADDi[I].y VF10, VF00, I                   LOI 480.0
+    SUB.x VF15, VF00, VF11                    IADDIU VI02, VI00, 600
+    SUB.x VF14, VF09, VF11                    IADDIU VI01, VI00, 300
+    ADDi.y VF11, VF00, I                      LQ.xyzw VF09, 11(VI00)
+    NOP                                       LQ.xyzw VF08, 10(VI00)
+    NOP                                       LQ.xyzw VF07, 9(VI00)
+    NOP                                       LQ.xyzw VF06, 8(VI00)
+    NOP                                       LQ.xyzw VF05, 7(VI00)
+    NOP                                       LQ.xyzw VF04, 6(VI00)
+    NOP                                       LQ.xyzw VF03, 5(VI00)
+    NOP                                       LQ.xyzw VF02, 4(VI00)
+    NOP                                       LQ.xyzw VF01, 3(VI00)
+    NOP                                       XGKICK VI00
+    NOP                                       IADDIU VI04, VI00, 10
+
+_$LOOP_FLICK_G:                                   ; VU 0x012
+LOOP_FLICK_G:
+    ADD.x VF12, VF14, VF11                    IADDIU VI05, VI01, 0
+    ADD.x VF13, VF15, VF11                    MOVE.y VF12, VF10
+    NOP                                       MOVE.y VF13, VF00
+    NOP                                       SQ.xyzw VF03, 2(VI05)
+    NOP                                       SQ.xyzw VF02, 1(VI05)
+    ADD.xy VF18, VF12, VF11                   MOVE.xy VF16, VF12
+    ADD.xy VF15, VF13, VF11                   MOVE.xy VF17, VF13
+    FTOI4.xy VF14, VF13                       SQ.xyzw VF01, 0(VI05)
+    FTOI4.xy VF12, VF12                       SQ.xyzw VF04, 3(VI05)
+    FTOI4.xy VF13, VF18                       NOP
+    FTOI4.xy VF15, VF15                       NOP
+    NOP                                       SQ.xy VF14, 4(VI05)
+    NOP                                       SQ.xyzw VF12, 5(VI05)
+    NOP                                       SQ.xyzw VF13, 7(VI05)
+    NOP                                       SQ.xy VF15, 6(VI05)
+    NOP                                       XGKICK VI01
+    NOP                                       MOVE.xy VF12, VF16
+    NOP                                       MOVE.xy VF14, VF17
+    NOP                                       IADDIU VI05, VI02, 0
+    NOP                                       SQ.xyzw VF07, 2(VI05)
+    ADDw.y VF12, VF12, VF00w                  SQ.xyzw VF06, 1(VI05)
+    ADD.xy VF13, VF14, VF11                   SQ.xyzw VF05, 0(VI05)
+    FTOI4.xy VF14, VF14                       SQ.xyzw VF08, 3(VI05)
+    NOP                                       NOP
+    ADD.xy VF15, VF12, VF11                   NOP
+    FTOI4.xy VF12, VF12                       NOP
+    FTOI4.xy VF14, VF13                       SQ.xy VF14, 4(VI05)
+    NOP                                       NOP
+    FTOI4.xy VF13, VF15                       NOP
+    NOP                                       SQ.xyzw VF12, 5(VI05)
+    NOP                                       SQ.xy VF14, 6(VI05)
+    NOP                                       NOP
+    NOP                                       SQ.xyzw VF13, 7(VI05)
+    NOP                                       XGKICK VI02
+    NOP                                       MOVE.xy VF14, VF16
+    NOP                                       MOVE.xy VF15, VF17
+    NOP                                       IADDIU VI05, VI03, 0
+    NOP                                       SQ.xyzw VF09, 0(VI05)
+    SUBw.y VF14, VF14, VF00w                  NOP
+    ADD.xy VF13, VF15, VF11                   NOP
+    FTOI4.xy VF17, VF15                       NOP
+    NOP                                       NOP
+    ADD.xy VF16, VF14, VF11                   NOP
+    FTOI4.xy VF12, VF14                       NOP
+    FTOI4.xy VF17, VF13                       SQ.xy VF17, 1(VI05)
+    NOP                                       NOP
+    FTOI4.xy VF13, VF16                       NOP
+    NOP                                       SQ.xyzw VF12, 2(VI05)
+    NOP                                       SQ.xy VF17, 3(VI05)
+    NOP                                       NOP
+    NOP                                       SQ.xyzw VF13, 4(VI05)
+    NOP                                       ISUBIU VI04, VI04, 1
+    NOP                                       XGKICK VI03
+    NOP                                       IBNE VI04, VI00, LOOP_FLICK_G
+    NOP                                       NOP
+    NOP[E]                                    NOP
+    NOP                                       NOP
+    .space 8  ; Zero pair (ADDx and LQ, both masks empty)
+_$VideoFlick_CodeEnd:                             ; VU 0x04c
+VideoFlick_CodeEnd:
+    .EndMPG
+    .EndDmaData
+
+    DMAend 0
+    VIFNOP
+    VIFNOP
+    .EndDmaData
+__vutext_orgend:
+__vutext_objend:

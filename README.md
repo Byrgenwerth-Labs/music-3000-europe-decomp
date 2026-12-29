@@ -111,8 +111,9 @@ The map and the figures count the code that this project decompiles: 1,044,548 o
 | What | Functions | Bytes | |
 |---|---|---|---|
 | Libraries that come with the tools: Sony's, the C library, GCC's | 911 | 169,512 | part of every PS2 game |
-| Programs for the vector units |  | 12,320 | **not decompiled**; not C |
 | Without a name: the space between functions, and small pieces of the libraries |  | 5,840 |  |
+
+The programs for the vector units, 12,320 bytes, are here: 3 files in [`vu/`](vu), in the language of Sony's assembler. `python tools/vu.py check orig/SLES_513.63 vu` compares them with the original, and all are identical. The figures don't count them.
 
 [`config/left_out.csv`](config/left_out.csv) names every function of it.
 
@@ -162,7 +163,7 @@ The self-tests of the tools are in [Hard Hitter Tennis](https://github.com/Byrge
 
 - The game was never run for this project. What the comments say about it comes from reading the code.
 - There is no link step: functions are compared one by one, and no complete executable is built.
-- The programs of the vector unit (12,320 bytes) are not covered.
+- The programs of the vector unit (12,320 bytes) are in `vu/`. The figures don't count them.
 - 58 locals of the optimised files have names of ours, because the debug info doesn't list them. They are marked `// our name`.
 
 </details>

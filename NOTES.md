@@ -70,7 +70,7 @@ envelope_process_track (envelope.c, `-O2`): 12 of 129 instructions, all because 
 ## The program
 
 - SLES-51363, *Music 3000 (Europe) (En,Fr,De,Es,It)*. The records name the source folder `C:\ps2dev\Music4\ee`.
-- 2,110 functions of the studio in 94 files (1,044,548 bytes), and lessons.c, which has only data. Sony's libraries, libgcc and newlib aren't counted, nor are the programs of the vector unit in `.vutext` (12,320 bytes).
+- 2,110 functions of the studio in 94 files (1,044,548 bytes), and lessons.c, which has only data. Sony's libraries, libgcc and newlib aren't counted, nor are the programs of the vector unit in `.vutext` (12,320 bytes), which are in `vu/`.
 - 26 lists of recorded names for numbers (`include/constants.h`).
 - 8 globals have the name of a static in another file, so no shared header declares them. `python tools/extract.py` prints them.
 
