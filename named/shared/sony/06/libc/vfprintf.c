@@ -1,5 +1,6 @@
 /* vfprintf.c - filename ours, inferred from the adjacent vfprintf/_vfprintf_r. */
 #include "stdio.h"
+#include "snabi.h"
 #include "snmath.h"
 
 /* Limits observed in the conversion loops, names ours. */
@@ -21,6 +22,7 @@ static int _vfwrite(int fd, const char *data, unsigned int size, int mode);
 
 /* Round at the last supplied digit. Zero means carry out.
  * The original expects a digit before the guard when rounding up. */
+SN_ABI
 int strround(char *str, int len)
 {
     if (len > 0 && str[--len] >= '5') {
@@ -35,6 +37,7 @@ int strround(char *str, int len)
 }
 
 /* Reverse a terminated string in place. */
+SN_ABI
 char *strrev(char *str)
 {
     int i, j;
@@ -51,6 +54,7 @@ char *strrev(char *str)
 }
 
 /* Convert an integer to lower-case digits, negating only in base ten. */
+SN_ABI
 char *itoa(int value, char *str, int base)
 {
     static char lower[] = "0123456789abcdefghijklmnopqrstuvwxyz";
@@ -72,6 +76,7 @@ char *itoa(int value, char *str, int base)
 }
 
 /* Format a double as fixed or exponential text in the shared output buffer. */
+SN_ABI
 char *fftoa(double value, int precision, char format, int trim)
 {
     static char str[128];  /* guess from the distance to pch in .bss */
@@ -79,12 +84,11 @@ char *fftoa(double value, int precision, char format, int trim)
     int exponent = 0, count = 0, places = precision;
     int digit, last, i, j, point;
     double integer, error;
-    DoubleShape bits;
     char temp;
     int tag;
 
-    bits.value = value;
-    tag = bits.word.lo & TAG_MASK;
+    tag = lowWord(value);
+    tag &= TAG_MASK;
     switch (tag) {
     case TAG_INF: return "Inf";
     case TAG_NEG_INF: return "-Inf";
@@ -196,13 +200,16 @@ char *fftoa(double value, int precision, char format, int trim)
     return str;
 }
 
-/* Forward the stream flush request to the descriptor writer. */
+/* Forward a zero-length stream request. The executable passes mode 2
+ * here, while only mode 1 forces _vfwrite to drain the buffer. */
+SN_ABI
 int _vfflush(FILE *stream)
 {
     return _vfwrite(stream->_file, 0, 0, FLUSH_STREAM);
 }
 
 /* Buffer bytes for write, flushing a full buffer or an explicit request. */
+SN_ABI
 static int _vfwrite(int fd, const char *data, unsigned int size, int mode)
 {
     static char pch[WRITE_BUFFER_SIZE];

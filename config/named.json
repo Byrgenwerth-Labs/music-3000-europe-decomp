@@ -434,18 +434,7 @@
   },
   {
     "files": [
-      "named/shared/sony/06/libc/vfprintf.c"
-    ],
-    "cpp": "ee-gcc2.9-991111/bin/ee-gcc",
-    "cc1": "ee-gcc2.9-990721/lib/gcc-lib/ee/2.9-ee-990721/cc1",
-    "as": "ee-gcc2.9-991111-01-dtls13010/ee/bin/as",
-    "cflags": "-O2 -G0",
-    "include": [
-      "named/shared/sony/06/include"
-    ]
-  },
-  {
-    "files": [
+      "named/shared/sony/06/libc/memchr.c",
       "named/shared/sony/06/libgraph/graphdev.c",
       "named/shared/sony/06/libgraph/zbuf/graphdev.c",
       "named/shared/sony/06/libkernl/tlbtrap.c",
@@ -454,6 +443,18 @@
     "cpp": "ee-gcc2.9-991111/bin/ee-gcc",
     "cc1": "ee-gcc2.9-991111/lib/gcc-lib/ee/2.9-ee-991111/cc1",
     "as": "ee-gcc2.9-991111/ee/bin/as",
+    "cflags": "-O2 -G0",
+    "include": [
+      "named/shared/sony/06/include"
+    ]
+  },
+  {
+    "files": [
+      "named/shared/sony/06/libc/vfprintf.c"
+    ],
+    "cpp": "ee-gcc2.9-991111/bin/ee-gcc",
+    "cc1": "ee-gcc2.9-990721/lib/gcc-lib/ee/2.9-ee-990721/cc1",
+    "as": "ee-gcc2.9-991111-01-dtls13010/ee/bin/as",
     "cflags": "-O2 -G0",
     "include": [
       "named/shared/sony/06/include"
@@ -512,10 +513,13 @@
   },
   {
     "files": [
-      "named/shared/sony/12/libcdvd/cdvd.c",
+      "named/shared/sony/12/libcdvd/eecdvd.c",
+      "named/shared/sony/12/libmpeg/init.c",
+      "named/shared/sony/12/libmpeg/mpc.c",
       "named/shared/sony/12/libmpeg/mpeg.c",
+      "named/shared/sony/12/libmpeg/pack.c",
       "named/shared/sony/12/libpad/libpad.c",
-      "named/shared/sony/12/libvu0/vu0.c"
+      "named/shared/sony/12/libvu0/libvu0.c"
     ],
     "cpp": "ee-gcc2.9-991111/bin/ee-gcc",
     "cc1": "ee-gcc2.9-991111/lib/gcc-lib/ee/2.9-ee-991111/cc1",
@@ -527,7 +531,9 @@
   },
   {
     "files": [
-      "named/shared/sony/13/libkernl/iopreset.c"
+      "named/shared/sony/13/libkernl/diei.c",
+      "named/shared/sony/13/libkernl/iopreset.c",
+      "named/shared/sony/13/libkernl/sifcmd.c"
     ],
     "cpp": "ee-gcc2.9-991111/bin/ee-gcc",
     "cc1": "ee-gcc2.9-991111/lib/gcc-lib/ee/2.9-ee-991111/cc1",
