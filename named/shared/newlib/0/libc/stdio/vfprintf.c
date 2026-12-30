@@ -171,66 +171,39 @@ static char *rcsid = "$Id: vfprintf.c,v 1.28 1999/07/05 18:51:05 cgf Exp $";
 #endif
 
 #include "local.h"
-#include "fvwrite.h"
-#include "vfieeefp.h"
+#include <unistd.h>
 
-/*
- * Flush out all the vectors defined by the given uio,
- * then reset it so that it can be reused.
- */
+/* changed for this game: SN buffers the descriptor output of each
+   formatter in 128-byte blocks.  Flush any tail at the end of a call.  */
 static int
-__sprint(fp, uio)
-	FILE *fp;
-	register struct __suio *uio;
+_vfwrite (int fd, const char *ptr, unsigned len, int flush)
 {
-	register int err;
+	enum { VFWRITE_BUFSIZ = 128 };
+	static char pch[VFWRITE_BUFSIZ];
+	static int cumulative_written;
+	static char *pch_pointer = pch;
+	unsigned i;
 
-	if (uio->uio_resid == 0) {
-		uio->uio_iovcnt = 0;
-		return (0);
+	if (flush == 1) {
+		int written = write(fd, pch, cumulative_written);
+		cumulative_written = 0;
+		pch_pointer = pch;
+		return written;
 	}
-	err = __sfvwrite(fp, uio);
-	uio->uio_resid = 0;
-	uio->uio_iovcnt = 0;
-	return (err);
+	for (i = 0; i < len; i++) {
+		*pch_pointer = ptr[i];
+		pch_pointer++;
+		cumulative_written++;
+		if (cumulative_written >= VFWRITE_BUFSIZ) {
+			int written = write(fd, pch, cumulative_written);
+			pch_pointer = pch;
+			cumulative_written = 0;
+			if (!written)
+				return 0;
+		}
+	}
+	return i;
 }
-
-/*
- * Helper function for `fprintf to unbuffered unix file': creates a
- * temporary buffer.  We only work on write-only files; this avoids
- * worries about ungetc buffers and so forth.
- */
-static int
-__sbprintf(fp, fmt, ap)
-	register FILE *fp;
-	const char *fmt;
-	va_list ap;
-{
-	int ret;
-	FILE fake;
-	unsigned char buf[BUFSIZ];
-
-	/* copy the important variables */
-	fake._data = fp->_data;
-	fake._flags = fp->_flags & ~__SNBF;
-	fake._file = fp->_file;
-	fake._cookie = fp->_cookie;
-	fake._write = fp->_write;
-
-	/* set up the buffer */
-	fake._bf._base = fake._p = buf;
-	fake._bf._size = fake._w = sizeof(buf);
-	fake._lbfsize = 0;	/* not actually used, but Just In Case */
-
-	/* do the work, then copy any error status */
-	ret = VFPRINTF(&fake, fmt, ap);
-	if (ret >= 0 && fflush(&fake))
-		ret = EOF;
-	if (fake._flags & __SERR)
-		fp->_flags |= __SERR;
-	return (ret);
-}
-
 
 #ifdef FLOATING_POINT
 #include <locale.h>
@@ -240,8 +213,9 @@ __sbprintf(fp, fmt, ap)
 #define	BUF		(MAXEXP+MAXFRACT+1)	/* + decimal point */
 #define	DEFPREC		6
 
-static char *cvt _PARAMS((struct _reent *, double, int, int, char *, int *, int, int *));
-static int exponent _PARAMS((char *, int, int));
+/* changed for this game: conversion is supplied by SN's math helpers.  */
+extern double sn_log10 (double);
+extern char *fftoa (double, int, char, int);
 
 #else /* no FLOATING_POINT */
 
@@ -312,7 +286,6 @@ _DEFUN (_VFPRINTF_R, (data, fp, fmt0, ap),
 	register int ch;	/* character from fmt */
 	register int n, m;	/* handy integers (short term usage) */
 	register char *cp;	/* handy char pointer (short term usage) */
-	register struct __siov *iovp;/* for PRINT macro */
 	register int flags;	/* flags as above */
 	int ret;		/* return value accumulator */
 	int width;		/* width from format (%8d), or 0 */
@@ -330,8 +303,9 @@ _DEFUN (_VFPRINTF_R, (data, fp, fmt0, ap),
 #endif
 
 #ifndef _NO_LONGLONG
-#define	quad_t	  long long
-#define	u_quad_t  unsigned long long
+/* changed for this game: quad arguments are 64 bits on the EE.  */
+#define	quad_t	  long
+#define	u_quad_t  unsigned long
 #endif
 
 #ifndef _NO_LONGLONG
@@ -344,9 +318,6 @@ _DEFUN (_VFPRINTF_R, (data, fp, fmt0, ap),
 	int realsz;		/* field size expanded by dprec */
 	int size;		/* size of converted field or string */
 	char *xdigs;		/* digits for [xX] conversion */
-#define NIOV 8
-	struct __suio uio;	/* output information: summary */
-	struct __siov iov[NIOV];/* ... and individual io vectors */
 	char buf[BUF];		/* space for %c, %[diouxX], %[eEfgG] */
 	char ox[2];		/* space for 0x hex-prefix */
         int state = 0;          /* mbtowc calls from library must not change state */
@@ -362,18 +333,16 @@ _DEFUN (_VFPRINTF_R, (data, fp, fmt0, ap),
 	static _CONST char zeroes[PADSIZE] =
 	 {'0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0'};
 
-	/*
-	 * BEWARE, these `goto error' on error, and PAD uses `n'.
-	 */
+	/* changed for this game: copy directly to a string, or send the
+	   text to the buffered file descriptor (stdout for an unset FILE).  */
 #define	PRINT(ptr, len) { \
-	iovp->iov_base = (ptr); \
-	iovp->iov_len = (len); \
-	uio.uio_resid += (len); \
-	iovp++; \
-	if (++uio.uio_iovcnt >= NIOV) { \
-		if (__sprint(fp, &uio)) \
-			goto error; \
-		iovp = iov; \
+	if (fp->_flags & __SSTR) { \
+		memcpy(fp->_p, (ptr), (len)); \
+		fp->_p += (len); \
+	} else { \
+		if (!fp->_flags && !fp->_file) \
+			fp->_file = STDOUT_FILENO; \
+		_vfwrite(fp->_file, (ptr), (len), 0); \
 	} \
 }
 #define	PAD(howmany, with) { \
@@ -384,12 +353,6 @@ _DEFUN (_VFPRINTF_R, (data, fp, fmt0, ap),
 		} \
 		PRINT(with, n); \
 	} \
-}
-#define	FLUSH() { \
-	if (uio.uio_resid && __sprint(fp, &uio)) \
-		goto error; \
-	uio.uio_iovcnt = 0; \
-	iovp = iov; \
 }
 
 	/*
@@ -418,21 +381,9 @@ _DEFUN (_VFPRINTF_R, (data, fp, fmt0, ap),
 	    (u_long)va_arg(ap, u_int))
 #endif
 
-	CHECK_INIT (fp);
-
-	/* sorry, fprintf(read_only_file, "") returns EOF, not 0 */
-	if (cantwrite(fp))
-		return (EOF);
-
-	/* optimise fprintf(stderr) (and other unbuffered Unix files) */
-	if ((fp->_flags & (__SNBF|__SWR|__SRW)) == (__SNBF|__SWR) &&
-	    fp->_file >= 0)
-		return (__sbprintf(fp, fmt0, ap));
-
+	/* changed for this game: descriptor and string output bypass the
+	   newlib stream setup and scatter/gather queue.  */
 	fmt = (char *)fmt0;
-	uio.uio_iov = iovp = iov;
-	uio.uio_resid = 0;
-	uio.uio_iovcnt = 0;
 	ret = 0;
 
 	/*
@@ -569,66 +520,37 @@ reswitch:	switch (ch) {
 		case 'E':
 		case 'f':
 		case 'g':
-		case 'G':
-			if (prec == -1) {
+		case 'G': {
+			/* changed for this game: choose the %g notation from
+			   the decimal exponent and let fftoa format the field.  */
+			int strip = 0;
+			if (prec == -1)
 				prec = DEFPREC;
-			} else if ((ch == 'g' || ch == 'G') && prec == 0) {
-				prec = 1;
-			}
-
-			if (flags & LONGDBL) {
-				_double = (double) va_arg(ap, long double);
-			} else {
-				_double = va_arg(ap, double);
-			}
-
-			/* do this before tricky precision changes */
-			if (isinf(_double)) {
-				if (_double < 0)
-					sign = '-';
-				cp = "Inf";
-				size = 3;
-				break;
-			}
-			if (isnan(_double)) {
-				cp = "NaN";
-				size = 3;
-				break;
-			}
-
-			flags |= FPT;
-			cp = cvt(data, _double, prec, flags, &softsign,
-				&expt, ch, &ndig);
+			_double = va_arg(ap, double);
 			if (ch == 'g' || ch == 'G') {
-				if (expt <= -4 || expt > prec)
+				double logval;
+				if (_double != 0.0) {
+					logval = _double;
+					if (logval < 0.0)
+						logval = 0.0 - logval;
+					logval = sn_log10(logval);
+				} else
+					logval = 1.0;
+				if (logval < -4.0 || logval >= prec)
 					ch = (ch == 'g') ? 'e' : 'E';
 				else
-					ch = 'g';
-			} 
-			if (ch <= 'e') {	/* 'e' or 'E' fmt */
-				--expt;
-				expsize = exponent(expstr, expt, ch);
-				size = expsize + ndig;
-				if (ndig > 1 || flags & ALT)
-					++size;
-			} else if (ch == 'f') {		/* f fmt */
-				if (expt > 0) {
-					size = expt;
-					if (prec || flags & ALT)
-						size += prec + 1;
-				} else	/* "0.X" */
-					size = prec + 2;
-			} else if (expt >= ndig) {	/* fixed g fmt */
-				size = expt;
-				if (flags & ALT)
-					++size;
-			} else
-				size = ndig + (expt > 0 ?
-					1 : 2 - expt);
-
-			if (softsign)
-				sign = '-';
+					ch = 'f';
+				strip = 1;
+			}
+			if (flags & ALT) {
+				strip = 0;
+				if (prec == 0)
+					prec = 1;
+			}
+			cp = fftoa(_double, prec, ch, strip);
+			size = strlen(cp);
 			break;
+		}
 #endif /* FLOATING_POINT */
 		case 'n':
 #ifndef _NO_LONGLONG
@@ -814,148 +736,18 @@ number:			if ((dprec = prec) >= 0)
 		PAD(dprec - size, zeroes);
 
 		/* the string or number proper */
-#ifdef FLOATING_POINT
-		if ((flags & FPT) == 0) {
-			PRINT(cp, size);
-		} else {	/* glue together f_p fragments */
-			if (ch >= 'f') {	/* 'f' or 'g' */
-				if (_double == 0) {
-					/* kludge for __dtoa irregularity */
-					PRINT("0", 1);
-					if (expt < ndig || (flags & ALT) != 0) {
-						PRINT(decimal_point, 1);
-						PAD(ndig - 1, zeroes);
-					}
-				} else if (expt <= 0) {
-					PRINT("0", 1);
-					PRINT(decimal_point, 1);
-					PAD(-expt, zeroes);
-					PRINT(cp, ndig);
-				} else if (expt >= ndig) {
-					PRINT(cp, ndig);
-					PAD(expt - ndig, zeroes);
-					if (flags & ALT)
-						PRINT(".", 1);
-				} else {
-					PRINT(cp, expt);
-					cp += expt;
-					PRINT(".", 1);
-					PRINT(cp, ndig-expt);
-				}
-			} else {	/* 'e' or 'E' */
-				if (ndig > 1 || flags & ALT) {
-					ox[0] = *cp++;
-					ox[1] = '.';
-					PRINT(ox, 2);
-					if (_double || flags & ALT == 0) {
-						PRINT(cp, ndig-1);
-					} else	/* 0.[0..] */
-						/* __dtoa irregularity */
-						PAD(ndig - 1, zeroes);
-				} else	/* XeYYY */
-					PRINT(cp, 1);
-				PRINT(expstr, expsize);
-			}
-		}
-#else
 		PRINT(cp, size);
-#endif
+
 		/* left-adjusting padding (always blank) */
 		if (flags & LADJUST)
 			PAD(width - realsz, blanks);
 
 		/* finally, adjust ret */
 		ret += width > realsz ? width : realsz;
-
-		FLUSH();	/* copy out the I/O vectors */
 	}
 done:
-	FLUSH();
-error:
-	return (__sferror(fp) ? EOF : ret);
-	/* NOTREACHED */
+	/* changed for this game: only descriptor output needs a final flush.  */
+	if (!(fp->_flags & __SSTR))
+		_vfwrite(fp->_file, NULL, 0, 1);
+	return ret;
 }
-
-#ifdef FLOATING_POINT
-
-extern char *_dtoa_r _PARAMS((struct _reent *, double, int,
-			      int, int *, int *, char **));
-
-static char *
-cvt(data, value, ndigits, flags, sign, decpt, ch, length)
-	struct _reent *data;
-	double value;
-	int ndigits, flags, *decpt, ch, *length;
-	char *sign;
-{
-	int mode, dsgn;
-	char *digits, *bp, *rve;
-        union double_union tmp;
-
-	if (ch == 'f') {
-		mode = 3;		/* ndigits after the decimal point */
-	} else {
-		/* To obtain ndigits after the decimal point for the 'e' 
-		 * and 'E' formats, round to ndigits + 1 significant 
-		 * figures.
-		 */
-		if (ch == 'e' || ch == 'E') {
-			ndigits++;
-		}
-		mode = 2;		/* ndigits significant digits */
-	}
-
-        tmp.d = value;
-	if (word0(tmp) & Sign_bit) { /* this will check for < 0 and -0.0 */
-		value = -value;
-		*sign = '-';
-        } else
-		*sign = '\000';
-	digits = _dtoa_r(data, value, mode, ndigits, decpt, &dsgn, &rve);
-	if ((ch != 'g' && ch != 'G') || flags & ALT) {	/* Print trailing zeros */
-		bp = digits + ndigits;
-		if (ch == 'f') {
-			if (*digits == '0' && value)
-				*decpt = -ndigits + 1;
-			bp += *decpt;
-		}
-		if (value == 0)	/* kludge for __dtoa irregularity */
-			rve = bp;
-		while (rve < bp)
-			*rve++ = '0';
-	}
-	*length = rve - digits;
-	return (digits);
-}
-
-static int
-exponent(p0, exp, fmtch)
-	char *p0;
-	int exp, fmtch;
-{
-	register char *p, *t;
-	char expbuf[MAXEXP];
-
-	p = p0;
-	*p++ = fmtch;
-	if (exp < 0) {
-		exp = -exp;
-		*p++ = '-';
-	}
-	else
-		*p++ = '+';
-	t = expbuf + MAXEXP;
-	if (exp > 9) {
-		do {
-			*--t = to_char(exp % 10);
-		} while ((exp /= 10) > 9);
-		*--t = to_char(exp);
-		for (; t < expbuf + MAXEXP; *p++ = *t++);
-	}
-	else {
-		*p++ = '0';
-		*p++ = to_char(exp);
-	}
-	return (p - p0);
-}
-#endif /* FLOATING_POINT */
